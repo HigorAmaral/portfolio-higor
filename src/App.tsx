@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
-import { TransitionProvider } from './context/TransitionContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -15,88 +15,32 @@ import { AboutPage } from './pages/AboutPage';
 import { JourneyPage } from './pages/JourneyPage';
 import { GuestbookPage } from './pages/GuestbookPage';
 import { ContactPage } from './pages/ContactPage';
-import type { ProjectItem } from './data/portfolio';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PROJECTS, type ProjectItem } from './data/portfolio';
 
-function AnimatedRoutes({
-  onOpenCaseStudy,
-  onNotify,
-}: {
-  onOpenCaseStudy: (p: ProjectItem) => void;
-  onNotify: (msg: string) => void;
-}) {
+function AppShell() {
   const location = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [location.pathname]);
-
-  return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route
-          path="/"
-          element={
-            <PageTransition>
-              <HomePage onOpenCaseStudy={onOpenCaseStudy} />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/projetos"
-          element={
-            <PageTransition>
-              <ProjectsPage onOpenCaseStudy={onOpenCaseStudy} />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/sobre"
-          element={
-            <PageTransition>
-              <AboutPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/trajetoria"
-          element={
-            <PageTransition>
-              <JourneyPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/recados"
-          element={
-            <PageTransition>
-              <GuestbookPage onNotify={onNotify} />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/contato"
-          element={
-            <PageTransition>
-              <ContactPage onNotify={onNotify} />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <PageTransition>
-              <HomePage onOpenCaseStudy={onOpenCaseStudy} />
-            </PageTransition>
-          }
-        />
-      </Routes>
-    </AnimatePresence>
-  );
-}
-
-export function App() {
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [toast, setToast] = useState<string | null>(null);
+
+  const selectedSlug = searchParams.get('projeto');
+  const selectedProject = useMemo(
+    () => (selectedSlug ? PROJECTS.find((p) => p.slug === selectedSlug) ?? null : null),
+    [selectedSlug]
+  );
+
+  const openCaseStudy = (project: ProjectItem) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('projeto', project.slug);
+    setSearchParams(next, { replace: false });
+  };
+
+  const closeCaseStudy = () => {
+    if (!searchParams.has('projeto')) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('projeto');
+    setSearchParams(next, { replace: true });
+  };
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -105,22 +49,91 @@ export function App() {
     }, 3200);
   };
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [location.pathname]);
+
+  return (
+    <div className="relative min-h-screen">
+      <AmbientBackground />
+      <Navbar />
+      <main className="relative z-10 w-full px-4 pb-16 sm:px-8 lg:px-12">
+        <AnimatePresence mode="wait">
+          <Routes location={location} key={location.pathname}>
+            <Route
+              path="/"
+              element={
+                <PageTransition>
+                  <HomePage onOpenCaseStudy={openCaseStudy} />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/projetos"
+              element={
+                <PageTransition>
+                  <ProjectsPage onOpenCaseStudy={openCaseStudy} />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/sobre"
+              element={
+                <PageTransition>
+                  <AboutPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/trajetoria"
+              element={
+                <PageTransition>
+                  <JourneyPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/recados"
+              element={
+                <PageTransition>
+                  <GuestbookPage onNotify={notify} />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/contato"
+              element={
+                <PageTransition>
+                  <ContactPage onNotify={notify} />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <PageTransition>
+                  <NotFoundPage />
+                </PageTransition>
+              }
+            />
+          </Routes>
+        </AnimatePresence>
+      </main>
+      <Footer />
+      <CaseStudyModal project={selectedProject} onClose={closeCaseStudy} onNotify={notify} />
+      <Toast message={toast} />
+    </div>
+  );
+}
+
+export function App() {
   return (
     <ThemeProvider>
-      <TransitionProvider>
+      <LanguageProvider>
         <BrowserRouter>
-          <div className="relative min-h-screen">
-            <AmbientBackground />
-            <Navbar />
-            <main className="relative z-10 mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-              <AnimatedRoutes onOpenCaseStudy={setSelectedProject} onNotify={notify} />
-            </main>
-            <Footer />
-            <CaseStudyModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-            <Toast message={toast} />
-          </div>
+          <AppShell />
         </BrowserRouter>
-      </TransitionProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

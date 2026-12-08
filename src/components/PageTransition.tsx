@@ -1,9 +1,10 @@
 import { motion, type Variants } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
-import { useTransitionPreset, type TransitionPreset } from '../context/TransitionContext';
 import type { ReactNode } from 'react';
 
-const ROUTE_PRESETS: Record<string, Exclude<TransitionPreset, 'auto'>> = {
+type TransitionMode = 'zoomBlur' | 'slide3d' | 'iris' | 'curtain' | 'diagonal';
+
+const ROUTE_PRESETS: Record<string, TransitionMode> = {
   '/': 'zoomBlur',
   '/projetos': 'slide3d',
   '/sobre': 'iris',
@@ -12,39 +13,50 @@ const ROUTE_PRESETS: Record<string, Exclude<TransitionPreset, 'auto'>> = {
   '/contato': 'diagonal',
 };
 
-const PAGE_VARIANTS: Record<Exclude<TransitionPreset, 'auto'>, Variants> = {
+const ROUTE_LABELS: Record<string, string> = {
+  '/': '01 · INÍCIO',
+  '/projetos': '02 · PROJETOS',
+  '/sobre': '03 · SOBRE & STACK',
+  '/trajetoria': '04 · TRAJETÓRIA',
+  '/recados': '05 · MURAL & API',
+  '/contato': '06 · CONTATO',
+};
+
+const EASE_STUDIO: [number, number, number, number] = [0.76, 0, 0.24, 1];
+
+const PAGE_VARIANTS: Record<TransitionMode, Variants> = {
   zoomBlur: {
-    initial: { opacity: 0, scale: 0.94, filter: 'blur(10px)', y: 14 },
+    initial: { opacity: 0, scale: 0.97, filter: 'blur(8px)', y: 10 },
     animate: {
       opacity: 1,
       scale: 1,
       filter: 'blur(0px)',
       y: 0,
-      transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.44, ease: EASE_STUDIO },
     },
     exit: {
       opacity: 0,
-      scale: 1.03,
-      filter: 'blur(8px)',
-      y: -10,
-      transition: { duration: 0.28, ease: [0.4, 0, 1, 1] },
+      scale: 1.02,
+      filter: 'blur(6px)',
+      y: -8,
+      transition: { duration: 0.22, ease: EASE_STUDIO },
     },
   },
   slide3d: {
-    initial: { opacity: 0, x: 56, rotateY: -6, scale: 0.97 },
+    initial: { opacity: 0, x: 48, rotateY: -4, scale: 0.98 },
     animate: {
       opacity: 1,
       x: 0,
       rotateY: 0,
       scale: 1,
-      transition: { duration: 0.46, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.44, ease: EASE_STUDIO },
     },
     exit: {
       opacity: 0,
-      x: -56,
-      rotateY: 6,
-      scale: 0.97,
-      transition: { duration: 0.28, ease: [0.4, 0, 1, 1] },
+      x: -48,
+      rotateY: 4,
+      scale: 0.98,
+      transition: { duration: 0.22, ease: EASE_STUDIO },
     },
   },
   iris: {
@@ -53,69 +65,70 @@ const PAGE_VARIANTS: Record<Exclude<TransitionPreset, 'auto'>, Variants> = {
       opacity: 1,
       clipPath: 'circle(150% at 50% 24%)',
       scale: 1,
-      transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.52, ease: EASE_STUDIO },
     },
     exit: {
       opacity: 0,
       clipPath: 'circle(12% at 50% 24%)',
       scale: 0.98,
-      transition: { duration: 0.3, ease: [0.4, 0, 1, 1] },
+      transition: { duration: 0.24, ease: EASE_STUDIO },
     },
   },
   curtain: {
-    initial: { opacity: 0, y: 36, clipPath: 'inset(0 0 28% 0 round 20px)' },
+    initial: { opacity: 0, y: 24, clipPath: 'inset(0 0 22% 0)' },
     animate: {
       opacity: 1,
       y: 0,
-      clipPath: 'inset(0 0 0% 0 round 0px)',
-      transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+      clipPath: 'inset(0 0 0% 0)',
+      transition: { duration: 0.46, ease: EASE_STUDIO },
     },
     exit: {
       opacity: 0,
-      y: -24,
-      clipPath: 'inset(18% 0 0 0 round 16px)',
-      transition: { duration: 0.28, ease: [0.4, 0, 1, 1] },
+      y: -16,
+      clipPath: 'inset(14% 0 0 0)',
+      transition: { duration: 0.22, ease: EASE_STUDIO },
     },
   },
   diagonal: {
     initial: {
       opacity: 0,
-      clipPath: 'polygon(0 0, 18% 0, 0 18%, 0 0)',
-      scale: 0.96,
+      clipPath: 'polygon(0 0, 16% 0, 0 16%, 0 0)',
+      scale: 0.97,
     },
     animate: {
       opacity: 1,
       clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
       scale: 1,
-      transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.48, ease: EASE_STUDIO },
     },
     exit: {
       opacity: 0,
-      y: 16,
+      y: 12,
       scale: 0.98,
-      transition: { duration: 0.25 },
+      transition: { duration: 0.2 },
     },
   },
 };
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const { preset } = useTransitionPreset();
-
-  const activeMode: Exclude<TransitionPreset, 'auto'> =
-    preset === 'auto' ? ROUTE_PRESETS[pathname] ?? 'zoomBlur' : preset;
+  const activeMode = ROUTE_PRESETS[pathname] ?? 'zoomBlur';
+  const routeLabel = ROUTE_LABELS[pathname] ?? 'PORTFÓLIO';
 
   return (
     <div className="relative" style={{ perspective: '1200px' }}>
-      {/* Cortina decorativa sutil durante troca de rota */}
       <motion.div
-        key={`curtain-${pathname}-${activeMode}`}
+        key={`curtain-wipe-${pathname}`}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 origin-left bg-gradient-to-r from-[var(--accent)] via-[var(--accent-2)] to-transparent"
-        initial={{ scaleX: 0, opacity: 1 }}
-        animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
-        transition={{ duration: 0.55, times: [0, 0.65, 1], ease: 'easeOut' }}
-      />
+        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center border-b border-[var(--accent)] bg-[var(--surface-elevated)]"
+        initial={{ y: '0%' }}
+        animate={{ y: '-100%' }}
+        transition={{ duration: 0.46, ease: EASE_STUDIO }}
+      >
+        <span className="font-mono-tech text-xs font-semibold tracking-[0.3em] text-[var(--accent)]">
+          {routeLabel}
+        </span>
+      </motion.div>
 
       <motion.div
         variants={PAGE_VARIANTS[activeMode]}

@@ -1,14 +1,18 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Code2, ExternalLink, FileText, Sparkles, Target, X } from 'lucide-react';
+import { ArrowUpRight, Code2, FileText, Link2, X } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 
 interface CaseStudyModalProps {
   project: ProjectItem | null;
   onClose: () => void;
+  onNotify: (msg: string) => void;
 }
 
-export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
+export function CaseStudyModal({ project, onClose, onNotify }: CaseStudyModalProps) {
+  const { lang } = useLanguage();
+
   useEffect(() => {
     if (!project) return;
     const onKey = (e: KeyboardEvent) => {
@@ -18,11 +22,22 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [project, onClose]);
 
+  const copyShareLink = async () => {
+    if (!project) return;
+    const url = `${window.location.origin}/projetos?projeto=${encodeURIComponent(project.slug)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      onNotify(lang === 'en' ? 'Case study link copied!' : 'Link do estudo de caso copiado!');
+    } catch {
+      onNotify(url);
+    }
+  };
+
   return (
     <AnimatePresence>
       {project && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -32,79 +47,86 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
           aria-label={project.estudoCaso.titulo}
         >
           <motion.div
-            className="surface-card relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 md:p-8"
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 14 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="editorial-panel relative max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.28, ease: [0.76, 0, 0.24, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
-                  Estudo de Caso
+            <div className="mb-5 flex items-start justify-between gap-4 border-b border-[var(--line)] pb-4">
+              <div className="space-y-1">
+                <span className="font-mono-tech text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                  {lang === 'en' ? 'CASE STUDY' : 'ESTUDO DE CASO'} · {project.estudoCaso.badge}
                 </span>
-                <span className="rounded-full border border-[var(--line)] px-3 py-1 text-xs font-medium text-[var(--muted)]">
-                  {project.estudoCaso.badge}
-                </span>
+                <h3 className="font-editorial text-2xl font-bold tracking-tight text-[var(--text)]">
+                  {project.estudoCaso.titulo}
+                </h3>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Fechar modal"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
+                aria-label={lang === 'en' ? 'Close modal' : 'Fechar modal'}
+                className="flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--line)] text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <h3 className="text-2xl font-bold tracking-tight text-[var(--text)]">{project.estudoCaso.titulo}</h3>
+            {project.preview && (
+              <div className="mb-5 overflow-hidden border border-[var(--line)] bg-[var(--surface-elevated)]">
+                <img
+                  src={project.preview}
+                  alt={project.nome}
+                  className="aspect-[16/9] w-full object-cover object-top"
+                />
+              </div>
+            )}
 
-            <div className="mt-3 mb-6 flex flex-wrap gap-1.5">
+            <div className="mb-6 flex flex-wrap gap-1.5">
               {project.tecnologias.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-lg border border-[var(--line)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--muted)]"
+                  className="border border-[var(--line)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--muted)]"
                 >
                   {tech}
                 </span>
               ))}
             </div>
 
-            <div className="space-y-4 text-sm leading-relaxed text-[var(--muted)]">
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-elevated)] p-4">
-                <h4 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                  <Target className="h-4 w-4 text-[var(--accent)]" />O Desafio
+            <div className="divide-y divide-[var(--line)] border-y border-[var(--line)] text-sm leading-relaxed text-[var(--muted)]">
+              <div className="py-4">
+                <h4 className="mb-1.5 font-mono-tech text-xs font-semibold uppercase tracking-widest text-[var(--text)]">
+                  {lang === 'en' ? '01 / The Challenge' : '01 / O Desafio'}
                 </h4>
                 <p>{project.estudoCaso.desafio}</p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-elevated)] p-4">
-                <h4 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                  <Sparkles className="h-4 w-4 text-[var(--accent-2)]" />A Solução Técnica & Arquitetura
+              <div className="py-4">
+                <h4 className="mb-1.5 font-mono-tech text-xs font-semibold uppercase tracking-widest text-[var(--text)]">
+                  {lang === 'en' ? '02 / Architecture & Solution' : '02 / Arquitetura & Solução'}
                 </h4>
                 <p>{project.estudoCaso.solucao}</p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-elevated)] p-4">
-                <h4 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                  <Check className="h-4 w-4 text-emerald-400" />
-                  Resultados & Aprendizados
+              <div className="py-4">
+                <h4 className="mb-1.5 font-mono-tech text-xs font-semibold uppercase tracking-widest text-[var(--text)]">
+                  {lang === 'en' ? '03 / Results & Learnings' : '03 / Resultados & Aprendizados'}
                 </h4>
                 <p>{project.estudoCaso.aprendizados}</p>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-5">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               {project.demo && (
                 <a
                   href={project.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                  className="btn-primary px-4 py-2 font-mono-tech text-xs font-semibold uppercase tracking-wider"
                 >
-                  <ExternalLink className="h-4 w-4" />
-                  Acessar no Ar
+                  {lang === 'en' ? 'Open Live' : 'Acessar no Ar'}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               )}
               {project.github && (
@@ -112,10 +134,10 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                  className="btn-outline px-4 py-2 font-mono-tech text-xs font-semibold uppercase tracking-wider"
                 >
-                  <Code2 className="h-4 w-4" />
-                  Código no GitHub
+                  <Code2 className="h-3.5 w-3.5" />
+                  GitHub
                 </a>
               )}
               {project.pdf && (
@@ -123,12 +145,20 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   href={project.pdf}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                  className="btn-outline px-4 py-2 font-mono-tech text-xs font-semibold uppercase tracking-wider"
                 >
-                  <FileText className="h-4 w-4" />
-                  Abrir PDF
+                  <FileText className="h-3.5 w-3.5" />
+                  PDF
                 </a>
               )}
+              <button
+                type="button"
+                onClick={copyShareLink}
+                className="btn-outline ml-auto px-3.5 py-2 font-mono-tech text-xs font-semibold uppercase tracking-wider"
+              >
+                <Link2 className="h-3.5 w-3.5" />
+                {lang === 'en' ? 'Copy Link' : 'Copiar Link'}
+              </button>
             </div>
           </motion.div>
         </motion.div>

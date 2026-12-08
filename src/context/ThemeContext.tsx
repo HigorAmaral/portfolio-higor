@@ -14,7 +14,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     try {
       const saved = localStorage.getItem('portfolio_theme_v4');
       if (saved === 'light' || saved === 'dark') return saved;
-      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      return 'dark';
     } catch {
       return 'dark';
     }
@@ -29,7 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#070B14' : '#EEF2F7');
+      meta.setAttribute('content', theme === 'dark' ? '#0C0B0A' : '#F3EFE6');
     }
   }, [theme]);
 
@@ -61,7 +61,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             },
             {
               duration: 420,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              easing: 'cubic-bezier(0.76, 0, 0.24, 1)',
               pseudoElement: '::view-transition-new(root)',
             }
           );

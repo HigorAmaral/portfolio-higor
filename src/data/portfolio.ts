@@ -1,3 +1,5 @@
+import type { Lang } from '../context/LanguageContext';
+
 export type ProjectCategory = 'fullstack' | 'frontend' | 'ia';
 
 export interface CaseStudy {
@@ -17,6 +19,7 @@ export interface ProjectItem {
   tecnologias: string[];
   github: string;
   demo: string;
+  preview?: string;
   pdf?: string;
   status: 'concluido' | 'em_andamento';
   statusLabel: string;
@@ -58,6 +61,7 @@ export const PROFILE = {
   nomeCurto: 'higor.fritz',
   subtitulo: 'Full-Stack · IA · Arquitetura Web',
   localizacao: 'Araquari / Joinville · SC (ou 100% Remoto)',
+  localizacaoEn: 'Araquari / Joinville · SC, Brazil (or 100% Remote)',
   disponibilidade: 'Disponível para estágio e projetos',
   telefone: '(47) 99656-5013',
   whatsappUrl:
@@ -71,6 +75,8 @@ export const PROFILE = {
   monografiaUrl: '/docs/projeto-bsi-microprocessos.pdf',
   resumoHero:
     'Graduando em Sistemas de Informação no IFC (Araquari), Técnico em Informática e Cofundador da DATA Jr. Construo sistemas corporativos completos, APIs REST, apps Flutter e soluções aplicadas com Inteligência Artificial.',
+  resumoHeroEn:
+    'Information Systems undergraduate at IFC (Araquari), IT Technician, and Co-founder at DATA Jr. I build full-scale business systems, REST APIs, Flutter apps, and applied Artificial Intelligence solutions.',
   typewriterRoles: [
     'Sistemas Full-Stack & ERPs',
     'APIs RESTful & Serverless',
@@ -78,35 +84,14 @@ export const PROFILE = {
     'Interfaces em React, Vue & Flutter',
     'Processos BPMN & Arquitetura Web',
   ],
+  typewriterRolesEn: [
+    'Full-Stack Systems & ERPs',
+    'RESTful & Serverless APIs',
+    'Applied Artificial Intelligence',
+    'React, Vue & Flutter Interfaces',
+    'BPMN Processes & Web Architecture',
+  ],
 };
-
-export const HERO_STATS = [
-  { valor: '11+', label: 'Projetos reais documentados' },
-  { valor: '24h', label: 'Destaque Hackathon IA (IFC)' },
-  { valor: 'DATA Jr.', label: 'Cofundador & Gestão TI' },
-  { valor: 'IFC BSI', label: 'Sistemas de Informação' },
-];
-
-export const MARQUEE_STACK = [
-  'TypeScript',
-  'React 19',
-  'Vite',
-  'Next.js 16',
-  'Vue 3',
-  'Nuxt 3',
-  'Python',
-  'Django REST',
-  'PostgreSQL',
-  'Prisma ORM',
-  'Google Gemini',
-  'Flutter & Dart',
-  'Tailwind CSS',
-  'Framer Motion',
-  'Docker',
-  'GitHub Actions',
-  'BPMN / LaTeX',
-  'Vercel Serverless',
-];
 
 export const FOCUS_PILLARS = [
   {
@@ -128,6 +113,29 @@ export const FOCUS_PILLARS = [
     titulo: 'Gestão, Processos & Pesquisa',
     descricao:
       'Cofundação da Empresa Júnior DATA Jr., modelagem formal de processos em BPMN/5W2H e pesquisa acadêmica com revisão sistemática em LaTeX.',
+  },
+];
+
+export const FOCUS_PILLARS_EN = [
+  {
+    titulo: 'Enterprise Systems & Back-end',
+    descricao:
+      'Building ERPs, POS platforms, and RESTful APIs with TypeScript, Python/Django REST, Prisma ORM, PostgreSQL, and Vercel serverless functions.',
+  },
+  {
+    titulo: 'Applied Artificial Intelligence',
+    descricao:
+      'Integrating Gemini models and OCR/document-analysis pipelines into real products for inclusive education, productivity, and workflows.',
+  },
+  {
+    titulo: 'Modern Front-end & Mobile',
+    descricao:
+      'Responsive, animated interfaces using React 19, Vue 3/Nuxt 3, and cross-platform Flutter apps following Material Design 3.',
+  },
+  {
+    titulo: 'Management, Processes & Research',
+    descricao:
+      'Co-founding Junior Enterprise DATA Jr., formal BPMN/5W2H process modeling, and academic research with systematic LaTeX reviews.',
   },
 ];
 
@@ -210,6 +218,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['TypeScript', 'React 19', 'Next.js 16', 'Prisma ORM', 'PostgreSQL', 'PWA'],
     github: 'https://github.com/HigorAmaral/gestao-empresa',
     demo: 'https://gestao-empresa-one.vercel.app',
+    preview: '/previews/gestaopro-erp-crm.png',
     status: 'concluido',
     statusLabel: 'Em produção',
     categoria: 'fullstack',
@@ -235,6 +244,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['TypeScript', 'React', 'Prisma', 'PostgreSQL', 'PDV & KDS', 'Vercel'],
     github: 'https://github.com/HigorAmaral/forno-e-mesa',
     demo: 'https://forno-e-mesa.vercel.app',
+    preview: '/previews/forno-e-mesa.png',
     status: 'concluido',
     statusLabel: 'Em produção',
     categoria: 'fullstack',
@@ -260,6 +270,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['Python', 'Django REST', 'Google Gemini', 'Vue 3', 'Flutter', 'Celery'],
     github: 'https://github.com/Hackathon-Fabrica-2k26',
     demo: 'https://delta.fabricadesoftware.ifc.edu.br/',
+    preview: '/previews/marsupi-copiloto-pedagogico.png',
     status: 'concluido',
     statusLabel: 'Em produção',
     categoria: 'ia',
@@ -358,6 +369,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['TypeScript', 'React', 'Gamificação', 'Vercel'],
     github: 'https://github.com/HigorAmaral/swot-kahoot',
     demo: 'https://swot-kahoot.vercel.app',
+    preview: '/previews/swot-kahoot.png',
     status: 'concluido',
     statusLabel: 'Em produção',
     categoria: 'frontend',
@@ -406,6 +418,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['Vue 3', 'Vite', 'Python', 'Django REST', 'Vercel', 'Render'],
     github: 'https://github.com/Santory-Pizzaria',
     demo: 'https://santoryfrontend-1.vercel.app/login',
+    preview: '/previews/santory-pizzaria.png',
     status: 'concluido',
     statusLabel: 'Concluído',
     categoria: 'fullstack',
@@ -430,6 +443,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['React 19', 'JavaScript', 'Bootstrap 5', 'EmailJS', 'Vercel'],
     github: 'https://github.com/HigorAmaral/eco-park-application',
     demo: 'https://eco-park-application.vercel.app',
+    preview: '/previews/ecoapack-b2b.png',
     status: 'concluido',
     statusLabel: 'Em produção',
     categoria: 'frontend',
@@ -510,6 +524,45 @@ export const TIMELINE: TimelineItem[] = [
   },
 ];
 
+export const TIMELINE_EN: TimelineItem[] = [
+  {
+    periodo: '2026 – Present',
+    titulo: 'Co-founder — DATA Jr. (Junior Enterprise)',
+    organizacao: 'IFC — Araquari Campus',
+    descricao:
+      'Structuring automated monthly/annual financial tracking systems and spreadsheets, organizing operational data, inventory, and administrative workflows.',
+    destaque: true,
+  },
+  {
+    periodo: '2026',
+    titulo: 'Academic Research — Systematic Review & Process Mapping',
+    organizacao: 'IFC — Araquari Campus',
+    descricao:
+      'Systematic screening of 50 scientific papers; co-author of the LaTeX systematic review "The Use of Process Mapping and BPM Methodology in Organizations".',
+  },
+  {
+    periodo: '2026 – 2029 (In progress)',
+    titulo: 'B.Sc. in Information Systems',
+    organizacao: 'Instituto Federal Catarinense (IFC) — Araquari Campus',
+    descricao:
+      '2nd semester in progress · Morning classes (08:20–12:00), with full afternoons and evenings available for internships and projects.',
+  },
+  {
+    periodo: 'Completed',
+    titulo: 'IT Technician for the Web (Integrated High School)',
+    organizacao: 'Instituto Federal Catarinense (IFC) — Araquari Campus',
+    descricao:
+      'Comprehensive technical training in algorithms, full-stack web development, relational databases, and integrative team projects.',
+  },
+  {
+    periodo: '2022 – 2023',
+    titulo: 'Apprentice (Warehouse & Logistics)',
+    organizacao: 'TAF Indústria de Plásticos Ltda.',
+    descricao:
+      'Inventory control, material inspection, internal logistics support, operational record updates, and compliance with industrial safety standards.',
+  },
+];
+
 export const ACHIEVEMENTS: AchievementItem[] = [
   {
     badge: 'Maratona 24h · Destaque',
@@ -543,6 +596,39 @@ export const ACHIEVEMENTS: AchievementItem[] = [
   },
 ];
 
+export const ACHIEVEMENTS_EN: AchievementItem[] = [
+  {
+    badge: '24h Marathon · Highlight',
+    titulo: 'Software Factory Hackathon 2026',
+    descricao:
+      'Team-built Marsupi AI platform (Google Gemini + OCR + Django REST + Vue 3 + Flutter) in 24 hours to support elementary teachers in inclusive education.',
+    linkLabel: 'Open Live App',
+    linkUrl: 'https://delta.fabricadesoftware.ifc.edu.br/',
+  },
+  {
+    badge: 'Leadership & Entrepreneurship',
+    titulo: 'Co-founder of DATA Jr. (IFC)',
+    descricao:
+      'Co-founded the tech junior enterprise at IFC Araquari, structuring financial governance and building its internal management system.',
+    linkLabel: 'View Repository',
+    linkUrl: 'https://github.com/HigorAmaral/data-jr-gestao',
+  },
+  {
+    badge: 'Scientific Research · LaTeX',
+    titulo: 'BPM Systematic Review & Microprocesses',
+    descricao:
+      'Screened 50 scientific papers, co-authored a LaTeX review, and modeled formal BPMN flows using PEMM, 5W2H, and LGPD compliance.',
+    linkLabel: 'Open Thesis (PDF)',
+    linkUrl: '/docs/projeto-bsi-microprocessos.pdf',
+  },
+  {
+    badge: '4 Years of Study',
+    titulo: 'Intermediate English · KNN Idiomas',
+    descricao:
+      'Fluent technical reading of documentation, international research papers, code writing, and team communication.',
+  },
+];
+
 export const FAQS: FaqItem[] = [
   {
     pergunta: 'Qual é a sua disponibilidade de horário para estágio ou vaga júnior?',
@@ -565,3 +651,42 @@ export const FAQS: FaqItem[] = [
       'Sim. Minha formação técnica integrada somada à graduação em Sistemas de Informação e projetos reais em TypeScript/React, Vue/Nuxt, Python/Django e Flutter/Dart me permite absorver rapidamente novas linguagens, frameworks e esteiras DevOps.',
   },
 ];
+
+export const FAQS_EN: FaqItem[] = [
+  {
+    pergunta: 'What is your availability for internships or junior developer roles?',
+    resposta:
+      'My Information Systems classes (IFC Araquari) take place in the morning (08:20–12:00). I am fully available in the afternoons and evenings (20–30h/week for internships or flexible schedules), on-site/hybrid in Araquari/Joinville or 100% remote.',
+  },
+  {
+    pergunta: 'Why rebuild this portfolio with Vite + Vercel Functions instead of Next.js?',
+    resposta:
+      'To have complete client-side control over page transitions with Framer Motion (fast React 19 + Vite SPA) while keeping serverless REST endpoints in api/ (healthz, guestbook, contact, OpenAPI) inside a single repo for 1-click Vercel deployment.',
+  },
+  {
+    pergunta: 'What sets your profile apart beyond coding?',
+    resposta:
+      'Besides shipping complete production systems (such as the 22-module GestãoPro ERP and Forno & Mesa), I bring real industrial logistics experience (TAF Plásticos), junior enterprise co-founding (DATA Jr.), and formal BPMN/LaTeX research.',
+  },
+  {
+    pergunta: 'How fast can you adapt to a different company tech stack?',
+    resposta:
+      'Very fast. Combining an integrated IT Technician degree with Information Systems and production work across TypeScript/React, Vue/Nuxt, Python/Django, and Flutter/Dart makes picking up new stacks and DevOps pipelines straightforward.',
+  },
+];
+
+export function getTimeline(lang: Lang): TimelineItem[] {
+  return lang === 'en' ? TIMELINE_EN : TIMELINE;
+}
+
+export function getAchievements(lang: Lang): AchievementItem[] {
+  return lang === 'en' ? ACHIEVEMENTS_EN : ACHIEVEMENTS;
+}
+
+export function getFaqs(lang: Lang): FaqItem[] {
+  return lang === 'en' ? FAQS_EN : FAQS;
+}
+
+export function getFocusPillars(lang: Lang) {
+  return lang === 'en' ? FOCUS_PILLARS_EN : FOCUS_PILLARS;
+}

@@ -1,251 +1,211 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Code2, Download, ExternalLink, GraduationCap, MapPin, MessageSquare, Sparkles } from 'lucide-react';
-import { HERO_STATS, MARQUEE_STACK, PROFILE, PROJECTS, type ProjectItem } from '../data/portfolio';
-import { TiltCard } from '../components/TiltCard';
+import { ArrowDownToLine, ArrowUpRight } from 'lucide-react';
+import { PROFILE, PROJECTS, type ProjectItem } from '../data/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 
 interface HomePageProps {
   onOpenCaseStudy: (project: ProjectItem) => void;
 }
 
 export function HomePage({ onOpenCaseStudy }: HomePageProps) {
+  const { lang } = useLanguage();
   const [roleIdx, setRoleIdx] = useState(0);
-  const [typed, setTyped] = useState('');
-  const [deleting, setDeleting] = useState(false);
+
+  const roles = lang === 'en' ? PROFILE.typewriterRolesEn : PROFILE.typewriterRoles;
 
   useEffect(() => {
-    const target = PROFILE.typewriterRoles[roleIdx];
-    let timeout: ReturnType<typeof setTimeout>;
+    const id = setInterval(() => {
+      setRoleIdx((i) => (i + 1) % roles.length);
+    }, 3200);
+    return () => clearInterval(id);
+  }, [roles.length]);
 
-    if (!deleting && typed.length < target.length) {
-      timeout = setTimeout(() => setTyped(target.slice(0, typed.length + 1)), 58);
-    } else if (!deleting && typed.length === target.length) {
-      timeout = setTimeout(() => setDeleting(true), 1800);
-    } else if (deleting && typed.length > 0) {
-      timeout = setTimeout(() => setTyped(target.slice(0, typed.length - 1)), 30);
-    } else {
-      timeout = setTimeout(() => {
-        setDeleting(false);
-        setRoleIdx((i) => (i + 1) % PROFILE.typewriterRoles.length);
-      }, 220);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [typed, deleting, roleIdx]);
-
-  const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 4);
+  const selectedProjects = PROJECTS.slice(0, 5);
 
   return (
-    <div className="space-y-16">
-      {/* HERO */}
-      <section className="pt-4 sm:pt-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.35fr_0.65fr]">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="space-y-5"
-          >
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent)]">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                {PROFILE.disponibilidade}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1 text-xs font-medium text-[var(--muted)]">
-                <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-                {PROFILE.localizacao}
+    <div className="space-y-16 pt-6 sm:space-y-20 sm:pt-10">
+      {/* Hero Split Assimétrico 12 Colunas */}
+      <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="flex flex-col justify-between gap-8 lg:col-span-8">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2.5 border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 font-mono-tech text-[10px] uppercase tracking-widest text-[var(--muted)] sm:text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span>
+                {lang === 'en'
+                  ? 'AVAILABLE FOR INTERNSHIP · BRAZIL & REMOTE'
+                  : 'DISPONÍVEL PARA ESTÁGIO · ARAQUARI / JOINVILLE & REMOTO'}
               </span>
             </div>
 
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-[var(--muted)]">Olá, eu sou</p>
-              <h1 className="mt-1 text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
-                {PROFILE.nome}
-              </h1>
-            </div>
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.48, ease: [0.76, 0, 0.24, 1] }}
+              className="font-editorial text-[clamp(2.8rem,5.8vw,5.75rem)] leading-[0.94] font-extrabold tracking-[-0.04em] text-[var(--text)]"
+            >
+              Higor
+              <br />
+              do Amaral{' '}
+              <span className="font-serif-italic font-normal tracking-normal text-[var(--accent)]">Fritz.</span>
+            </motion.h1>
 
-            <div className="flex min-h-[2rem] flex-wrap items-center gap-2 text-lg font-semibold text-[var(--text)] sm:text-xl">
-              <span className="text-[var(--muted)]">Construindo</span>
-              <span className="gradient-text font-display">
-                {typed}
-                <span className="typing-cursor ml-0.5 text-[var(--accent)]">|</span>
-              </span>
-            </div>
+            <p className="font-mono-tech text-[11px] uppercase tracking-widest text-[var(--muted)] sm:text-xs">
+              {lang === 'en' ? 'FOCUS' : 'FOCO'} — <span className="text-[var(--text)]">{roles[roleIdx % roles.length]}</span>
+            </p>
+          </div>
 
-            <p className="max-w-2xl text-base leading-relaxed text-[var(--muted)]">{PROFILE.resumoHero}</p>
+          <div className="space-y-6 border-t border-[var(--line)] pt-6">
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base lg:text-lg">
+              {lang === 'en' ? PROFILE.resumoHeroEn : PROFILE.resumoHero}
+            </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/projetos"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)] px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-[1.02]"
+                className="btn-primary px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-widest"
               >
-                Explorar Projetos ({PROJECTS.length})
-                <ArrowRight className="h-4 w-4" />
+                {lang === 'en' ? `Explore Projects (${PROJECTS.length})` : `Explorar Projetos (${PROJECTS.length})`}
+                <ArrowUpRight className="h-4 w-4" />
               </Link>
               <a
                 href={PROFILE.curriculoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 download="Curriculo-Higor-do-Amaral-Fritz.pdf"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                className="btn-outline px-4 py-3 font-mono-tech text-xs font-semibold uppercase tracking-widest"
               >
-                <Download className="h-4 w-4 text-[var(--accent)]" />
-                Currículo (PDF)
+                {lang === 'en' ? 'Download Resume' : 'Baixar CV'}
+                <ArrowDownToLine className="h-3.5 w-3.5" />
               </a>
               <Link
                 to="/contato"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                className="btn-outline px-4 py-3 font-mono-tech text-xs font-semibold uppercase tracking-widest"
               >
-                <MessageSquare className="h-4 w-4 text-[var(--accent-2)]" />
-                Vamos conversar
+                {lang === 'en' ? 'Contact' : 'Contato'}
               </Link>
             </div>
-          </motion.div>
+          </div>
+        </div>
 
-          {/* Retrato Squircle */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex justify-center lg:justify-end"
-          >
-            <div className="relative h-56 w-56 rounded-[34px] bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] p-1 shadow-2xl sm:h-64 sm:w-64">
+        {/* Retrato Compacto Nítido e Colorido */}
+        <div className="flex justify-start lg:col-span-4 lg:justify-end">
+          <figure className="editorial-panel w-56 p-2.5 sm:w-64 lg:w-72">
+            <div className="aspect-square w-full overflow-hidden bg-[var(--surface-elevated)]">
               <img
-                src={PROFILE.avatar}
-                alt={`Foto de ${PROFILE.nome}`}
-                className="h-full w-full rounded-[30px] border-4 border-[var(--surface)] bg-[var(--surface)] object-cover"
+                src={`${PROFILE.avatar}?size=460`}
+                alt={PROFILE.nome}
+                width={288}
+                height={288}
+                className="h-full w-full object-cover object-top"
               />
-              <motion.span
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="glass-panel absolute -top-3 -right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-[var(--text)]"
-              >
-                <GraduationCap className="h-3.5 w-3.5 text-[var(--accent)]" />
-                BSI · IFC
-              </motion.span>
-              <motion.span
-                animate={{ y: [0, 5, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                className="glass-panel absolute -bottom-3 -left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-[var(--text)]"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-[var(--accent-2)]" />
-                Cofundador DATA Jr.
-              </motion.span>
             </div>
-          </motion.div>
-        </div>
-
-        {/* Métricas */}
-        <div className="mt-12 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-8 sm:grid-cols-4">
-          {HERO_STATS.map((stat, idx) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12 + idx * 0.06 }}
-              className="border-l-2 border-[var(--accent)] pl-4"
-            >
-              <div className="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">{stat.valor}</div>
-              <div className="text-xs font-medium text-[var(--muted)] sm:text-sm">{stat.label}</div>
-            </motion.div>
-          ))}
+            <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-2.5 font-mono-tech text-[10px] uppercase tracking-widest text-[var(--muted)]">
+              <span>BSI · IFC ARAQUARI</span>
+              <span className="text-[var(--accent)]">DATA JR.</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* Marquee de Stack */}
-      <section className="marquee-wrap overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-3.5">
-        <div className="marquee-track flex items-center gap-6">
-          {[...MARQUEE_STACK, ...MARQUEE_STACK].map((item, idx) => (
-            <span
-              key={`${item}-${idx}`}
-              className="inline-flex items-center gap-2 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-[var(--muted)]"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              {item}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {/* Bento Grid dos Projetos Flagship */}
+      {/* Índice Interativo de Projetos Selecionados */}
       <section className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">Seleção Flagship</span>
-            <h2 className="mt-1 text-2xl font-bold text-[var(--text)] sm:text-3xl">Projetos em Destaque</h2>
+            <span className="font-mono-tech text-[11px] uppercase tracking-widest text-[var(--accent)]">
+              {lang === 'en' ? '01 / SELECTED INDEX' : '01 / ÍNDICE SELECIONADO'}
+            </span>
+            <h2 className="font-editorial mt-1 text-2xl font-bold text-[var(--text)] sm:text-3xl">
+              {lang === 'en' ? 'Production Projects' : 'Projetos em Produção'}
+            </h2>
           </div>
           <Link
             to="/projetos"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline"
+            className="inline-flex items-center gap-1.5 font-mono-tech text-xs font-semibold uppercase tracking-widest text-[var(--text)] transition hover:text-[var(--accent)]"
           >
-            Ver todos os {PROJECTS.length} projetos
-            <ArrowRight className="h-4 w-4" />
+            {lang === 'en' ? `View all (${PROJECTS.length})` : `Ver todos (${PROJECTS.length})`}
+            <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {featuredProjects.map((project) => (
-            <TiltCard key={project.slug} className="p-6">
-              <div className="flex h-full flex-col justify-between gap-4">
-                <div>
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
-                      {project.badge}
-                    </span>
-                    <span className="font-mono text-[11px] text-[var(--muted)]">{project.dominio}</span>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-[var(--text)]">{project.nome}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{project.descricao}</p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {project.tecnologias.slice(0, 5).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-lg border border-[var(--line)] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--muted)]"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--line)] pt-4">
-                  <button
-                    type="button"
-                    onClick={() => onOpenCaseStudy(project)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--accent)] hover:text-white"
-                  >
-                    Estudo de Caso
-                  </button>
-                  {project.demo && (
-                    <a
-                      href={project.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Ao Vivo
-                    </a>
-                  )}
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--muted)] hover:text-[var(--text)]"
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                      GitHub
-                    </a>
-                  )}
+        <div className="divide-y divide-[var(--line)] border-b border-[var(--line)]">
+          {selectedProjects.map((project, idx) => (
+            <button
+              key={project.slug}
+              type="button"
+              onClick={() => onOpenCaseStudy(project)}
+              className="group relative flex w-full flex-col gap-3 border-l-2 border-transparent py-5 text-left transition-all duration-200 hover:border-l-[var(--accent)] hover:bg-[var(--surface)] sm:flex-row sm:items-center sm:justify-between sm:px-4"
+            >
+              <div className="flex items-baseline gap-3 sm:gap-6">
+                <span className="font-mono-tech shrink-0 text-xs font-semibold text-[var(--accent)]">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-editorial text-lg font-bold text-[var(--text)] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--accent)] sm:text-2xl">
+                    {project.nome}
+                  </h3>
+                  <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">{project.badge}</p>
                 </div>
               </div>
-            </TiltCard>
+
+              <div className="flex items-center justify-between gap-4 pl-7 sm:shrink-0 sm:pl-0">
+                <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                  {project.tecnologias.slice(0, 3).join(' · ')}
+                </span>
+                <ArrowUpRight className="h-5 w-5 shrink-0 text-[var(--muted)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" />
+              </div>
+            </button>
           ))}
         </div>
+      </section>
+
+      {/* Faixa de Navegação Editorial */}
+      <section className="grid grid-cols-1 gap-px border border-[var(--line)] bg-[var(--line)] md:grid-cols-3">
+        <Link
+          to="/sobre"
+          className="group flex flex-col justify-between gap-6 bg-[var(--bg)] p-6 transition-colors hover:bg-[var(--surface)]"
+        >
+          <span className="font-mono-tech text-xs text-[var(--accent)]">
+            {lang === 'en' ? '03 / PROFILE' : '03 / PERFIL'}
+          </span>
+          <div className="flex items-end justify-between">
+            <span className="font-editorial text-2xl font-bold text-[var(--text)] group-hover:text-[var(--accent)]">
+              {lang === 'en' ? 'About & Stack' : 'Sobre & Stack'}
+            </span>
+            <ArrowUpRight className="h-5 w-5 text-[var(--muted)] group-hover:text-[var(--accent)]" />
+          </div>
+        </Link>
+
+        <Link
+          to="/trajetoria"
+          className="group flex flex-col justify-between gap-6 bg-[var(--bg)] p-6 transition-colors hover:bg-[var(--surface)]"
+        >
+          <span className="font-mono-tech text-xs text-[var(--accent)]">
+            {lang === 'en' ? '04 / HISTORY' : '04 / HISTÓRICO'}
+          </span>
+          <div className="flex items-end justify-between">
+            <span className="font-editorial text-2xl font-bold text-[var(--text)] group-hover:text-[var(--accent)]">
+              {lang === 'en' ? 'Journey & IFC' : 'Trajetória & IFC'}
+            </span>
+            <ArrowUpRight className="h-5 w-5 text-[var(--muted)] group-hover:text-[var(--accent)]" />
+          </div>
+        </Link>
+
+        <Link
+          to="/contato"
+          className="group flex flex-col justify-between gap-6 bg-[var(--bg)] p-6 transition-colors hover:bg-[var(--accent)]"
+        >
+          <span className="font-mono-tech text-xs text-[var(--accent)] group-hover:text-white">
+            {lang === 'en' ? '06 / CONTACT' : '06 / CONTATO'}
+          </span>
+          <div className="flex items-end justify-between">
+            <span className="font-editorial text-2xl font-bold text-[var(--text)] group-hover:text-white">
+              {lang === 'en' ? "Let's Talk" : 'Vamos Conversar'}
+            </span>
+            <ArrowUpRight className="h-5 w-5 text-[var(--muted)] group-hover:text-white" />
+          </div>
+        </Link>
       </section>
     </div>
   );

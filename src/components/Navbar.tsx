@@ -1,51 +1,76 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Code2, Download, Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowDownToLine, Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
-import { TRANSITION_OPTIONS, useTransitionPreset, type TransitionPreset } from '../context/TransitionContext';
+import { useLanguage } from '../context/LanguageContext';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Início' },
-  { to: '/projetos', label: 'Projetos' },
-  { to: '/sobre', label: 'Sobre & Skills' },
-  { to: '/trajetoria', label: 'Trajetória' },
-  { to: '/recados', label: 'Mural & API' },
-  { to: '/contato', label: 'Contato' },
-];
+function getBrazilTime() {
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
+  } catch {
+    return '--:--';
+  }
+}
 
 export function Navbar() {
   const { theme, toggleTheme } = useTheme();
-  const { preset, setPreset } = useTransitionPreset();
+  const { lang, toggleLang } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [clock, setClock] = useState(getBrazilTime);
+
+  const navItems =
+    lang === 'en'
+      ? [
+          { to: '/', num: '01', label: 'Home' },
+          { to: '/projetos', num: '02', label: 'Projects' },
+          { to: '/sobre', num: '03', label: 'About' },
+          { to: '/trajetoria', num: '04', label: 'Journey' },
+          { to: '/recados', num: '05', label: 'Guestbook' },
+          { to: '/contato', num: '06', label: 'Contact' },
+        ]
+      : [
+          { to: '/', num: '01', label: 'Início' },
+          { to: '/projetos', num: '02', label: 'Projetos' },
+          { to: '/sobre', num: '03', label: 'Sobre' },
+          { to: '/trajetoria', num: '04', label: 'Trajetória' },
+          { to: '/recados', num: '05', label: 'Mural' },
+          { to: '/contato', num: '06', label: 'Contato' },
+        ];
+
+  useEffect(() => {
+    const id = setInterval(() => setClock(getBrazilTime()), 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
-      <div className="glass-panel mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-3 py-2 sm:px-4">
-        <Link to="/" className="flex items-center gap-2.5 pl-1 text-left">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] text-white shadow-md">
-            <Code2 className="h-4 w-4" />
-            <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--surface)] bg-emerald-400" />
-          </span>
-          <span className="leading-tight">
-            <span className="font-display block text-sm font-bold tracking-tight text-[var(--text)]">
-              higor<span className="gradient-text">.fritz</span>
-            </span>
-            <span className="hidden text-[11px] font-medium text-[var(--muted)] sm:block">Full-Stack · IA</span>
+    <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-md">
+      <div className="flex h-16 w-full items-stretch justify-between">
+        {/* Célula 1: Assinatura Editorial */}
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-2 border-r border-[var(--line)] px-4 transition-colors hover:bg-[var(--surface)] sm:px-6 lg:px-8"
+        >
+          <span className="font-editorial text-lg font-extrabold tracking-tight text-[var(--text)] sm:text-xl">
+            higor<span className="font-serif-italic ml-1 font-normal text-[var(--accent)]">fritz.</span>
           </span>
         </Link>
 
-        {/* Navegação Desktop com layoutId pill animado */}
-        <nav className="hidden items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface-elevated)] p-1 lg:flex">
-          {NAV_ITEMS.map((item) => (
+        {/* Célula 2: Navegação com Bloco Invertido Animado */}
+        <nav className="hidden flex-1 items-center justify-center gap-1 px-4 lg:flex">
+          {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  isActive ? 'text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'
+                `relative px-3.5 py-2 font-mono-tech text-[11px] font-medium uppercase tracking-widest transition-colors ${
+                  isActive ? 'text-[var(--bg)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
                 }`
               }
             >
@@ -53,9 +78,9 @@ export function Navbar() {
                 <>
                   {isActive && (
                     <motion.span
-                      layoutId="nav-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)] shadow-sm"
+                      layoutId="nav-active-block"
+                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 bg-[var(--text)]"
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>
@@ -65,105 +90,100 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          {/* Seletor de estilo de transição */}
-          <label className="hidden items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--muted)] md:inline-flex">
-            <Sparkles className="h-3 w-3 text-[var(--accent)]" />
-            <select
-              aria-label="Estilo de transição entre páginas"
-              value={preset}
-              onChange={(e) => setPreset(e.target.value as TransitionPreset)}
-              className="cursor-pointer bg-transparent text-[var(--text)] outline-none"
-            >
-              {TRANSITION_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id} className="bg-[var(--surface)] text-[var(--text)]">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        {/* Célula 3: Relógio SC + Idioma + Tema + CV */}
+        <div className="flex items-stretch">
+          <div className="hidden items-center gap-2 border-l border-[var(--line)] px-4 font-mono-tech text-[11px] tracking-widest text-[var(--muted)] xl:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span>SC · {clock}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={lang === 'pt' ? 'Switch to English' : 'Mudar para Português'}
+            className="flex items-center gap-1.5 border-l border-[var(--line)] px-3 font-mono-tech text-[10px] font-semibold uppercase tracking-widest text-[var(--text)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--accent)] sm:px-4"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            <span>{lang === 'pt' ? 'EN' : 'PT'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+            className="flex items-center gap-1.5 border-l border-[var(--line)] px-3.5 font-mono-tech text-[10px] font-semibold uppercase tracking-widest text-[var(--text)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--accent)] sm:px-5"
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">
+              {theme === 'dark' ? (lang === 'en' ? 'Light' : 'Claro') : lang === 'en' ? 'Dark' : 'Escuro'}
+            </span>
+          </button>
 
           <a
             href={PROFILE.curriculoUrl}
             target="_blank"
             rel="noopener noreferrer"
             download="Curriculo-Higor-do-Amaral-Fritz.pdf"
-            className="hidden items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white sm:inline-flex"
+            className="hidden items-center gap-1.5 bg-[var(--accent)] px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-widest text-white transition hover:brightness-110 sm:inline-flex lg:px-6"
           >
-            <Download className="h-3.5 w-3.5" />
-            CV
+            {lang === 'en' ? 'Resume' : 'CV'}
+            <ArrowDownToLine className="h-3.5 w-3.5" />
           </a>
 
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-elevated)] text-[var(--text)] transition hover:border-[var(--accent)]"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-
-          <button
-            type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Abrir menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-elevated)] text-[var(--text)] lg:hidden"
+            aria-label="Menu"
+            className="flex items-center gap-2 border-l border-[var(--line)] px-4 font-mono-tech text-[11px] font-semibold uppercase tracking-widest text-[var(--text)] lg:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Menu Mobile */}
+      {/* Drawer Mobile */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
-            className="glass-panel mx-auto mt-2 max-w-6xl rounded-3xl p-4 lg:hidden"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22 }}
+            className="border-t border-[var(--line)] bg-[var(--bg)] px-4 py-6 sm:px-8 lg:hidden"
           >
-            <div className="grid grid-cols-2 gap-2">
-              {NAV_ITEMS.map((item) => (
-                <NavLink
+            <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+              {navItems.map((item, idx) => (
+                <motion.div
                   key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                      isActive
-                        ? 'bg-[var(--accent)] text-white'
-                        : 'bg-[var(--surface-elevated)] text-[var(--text)]'
-                    }`
-                  }
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.04 }}
                 >
-                  {item.label}
-                </NavLink>
+                  <NavLink
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-baseline justify-between py-3.5 font-editorial text-xl font-bold ${
+                        isActive ? 'text-[var(--accent)]' : 'text-[var(--text)]'
+                      }`
+                    }
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-mono-tech text-xs text-[var(--muted)]">{item.num}</span>
+                  </NavLink>
+                </motion.div>
               ))}
             </div>
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--line)] pt-3">
-              <select
-                aria-label="Estilo de transição"
-                value={preset}
-                onChange={(e) => setPreset(e.target.value as TransitionPreset)}
-                className="rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs text-[var(--text)]"
-              >
-                {TRANSITION_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    Transição: {opt.label}
-                  </option>
-                ))}
-              </select>
+            <div className="mt-4 flex items-center justify-between">
+              <span className="font-mono-tech text-[11px] text-[var(--muted)]">SC · {clock}</span>
               <a
                 href={PROFILE.curriculoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white"
+                className="btn-primary px-4 py-2 font-mono-tech text-xs font-semibold uppercase"
               >
-                <Download className="h-3.5 w-3.5" />
-                Baixar CV
+                {lang === 'en' ? 'Download Resume ↓' : 'Baixar CV ↓'}
               </a>
             </div>
           </motion.div>

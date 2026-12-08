@@ -1,32 +1,42 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Code2, ExternalLink, FileText, Search, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Code2, FileText, Search, X } from 'lucide-react';
 import { PROJECTS, type ProjectCategory, type ProjectItem } from '../data/portfolio';
-import { TiltCard } from '../components/TiltCard';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ProjectsPageProps {
   onOpenCaseStudy: (project: ProjectItem) => void;
 }
 
-const CATEGORIES: { id: 'todos' | ProjectCategory; label: string }[] = [
-  { id: 'todos', label: 'Todos' },
-  { id: 'fullstack', label: 'Full-Stack' },
-  { id: 'ia', label: 'IA & Pesquisa' },
-  { id: 'frontend', label: 'Front-end & Mobile' },
-];
-
 export function ProjectsPage({ onOpenCaseStudy }: ProjectsPageProps) {
+  const { lang } = useLanguage();
   const [filter, setFilter] = useState<'todos' | ProjectCategory>('todos');
   const [query, setQuery] = useState('');
 
-  const counts = useMemo(() => {
-    return {
+  const categories: { id: 'todos' | ProjectCategory; label: string }[] =
+    lang === 'en'
+      ? [
+          { id: 'todos', label: 'All' },
+          { id: 'fullstack', label: 'Full-Stack' },
+          { id: 'ia', label: 'AI & Research' },
+          { id: 'frontend', label: 'Front-end & Mobile' },
+        ]
+      : [
+          { id: 'todos', label: 'Todos' },
+          { id: 'fullstack', label: 'Full-Stack' },
+          { id: 'ia', label: 'IA & Pesquisa' },
+          { id: 'frontend', label: 'Front-end & Mobile' },
+        ];
+
+  const counts = useMemo(
+    () => ({
       todos: PROJECTS.length,
       fullstack: PROJECTS.filter((p) => p.categoria === 'fullstack').length,
       ia: PROJECTS.filter((p) => p.categoria === 'ia').length,
       frontend: PROJECTS.filter((p) => p.categoria === 'frontend').length,
-    };
-  }, []);
+    }),
+    []
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -43,61 +53,63 @@ export function ProjectsPage({ onOpenCaseStudy }: ProjectsPageProps) {
   }, [filter, query]);
 
   return (
-    <div className="space-y-8 pt-4">
-      <div className="space-y-2">
-        <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">Portfólio Técnico</span>
-        <h1 className="text-3xl font-bold text-[var(--text)] sm:text-4xl">Projetos & Sistemas</h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-          Catálogo completo de aplicações em produção, ecossistemas Full-Stack, soluções com IA aplicada, apps Flutter e
-          pesquisa científica. Clique em qualquer tecnologia para filtrar rapidamente.
+    <div className="space-y-10 pt-6">
+      <div className="border-b border-[var(--line)] pb-6">
+        <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)]">
+          {lang === 'en' ? '02 / COMPLETE ARCHIVE' : '02 / ARQUIVO COMPLETO'}
+        </span>
+        <h1 className="font-editorial mt-2 text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-5xl">
+          {lang === 'en' ? 'Projects & Systems' : 'Projetos & Sistemas'}
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+          {lang === 'en'
+            ? 'Production enterprise systems, generative AI applications, Flutter mobile apps, and scientific research. Click any technology tag to filter.'
+            : 'Sistemas corporativos em produção, aplicações com IA generativa, aplicativos mobile Flutter e pesquisa científica. Clique em qualquer tecnologia para filtrar.'}
         </p>
       </div>
 
-      {/* Toolbar de Filtro e Busca */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] p-1.5">
-          {CATEGORIES.map((cat) => {
+      {/* Filtros e Busca */}
+      <div className="flex flex-col gap-4 border-b border-[var(--line)] pb-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex gap-5 overflow-x-auto pb-1">
+          {categories.map((cat) => {
             const active = filter === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setFilter(cat.id)}
-                className={`relative inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active ? 'text-white' : 'text-[var(--muted)] hover:text-[var(--text)]'
+                className={`relative shrink-0 pb-2 font-mono-tech text-xs uppercase tracking-wider transition ${
+                  active ? 'text-[var(--text)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
+                {cat.label} ({counts[cat.id]})
                 {active && (
                   <motion.span
-                    layoutId="project-filter-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                    layoutId="project-tab-line"
+                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
                   />
                 )}
-                <span className="relative z-10">{cat.label}</span>
-                <span className="relative z-10 rounded-full bg-black/15 px-1.5 py-0.5 text-[10px]">
-                  {counts[cat.id]}
-                </span>
               </button>
             );
           })}
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+        <div className="relative w-full md:w-72">
+          <Search className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filtrar por stack ou nome..."
-            className="w-full rounded-full border border-[var(--line)] bg-[var(--surface)] py-2 pr-9 pl-10 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent)]"
+            placeholder={lang === 'en' ? 'Filter by stack or name...' : 'Filtrar por stack ou nome...'}
+            className="w-full border-b border-[var(--line)] bg-transparent py-2 pr-7 pl-6 font-mono-tech text-xs text-[var(--text)] outline-none transition focus:border-[var(--accent)]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label="Limpar busca"
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-[var(--muted)] hover:text-[var(--text)]"
+              aria-label={lang === 'en' ? 'Clear search' : 'Limpar busca'}
+              className="absolute top-1/2 right-0 -translate-y-1/2 p-1 text-[var(--muted)] hover:text-[var(--accent)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -105,103 +117,124 @@ export function ProjectsPage({ onOpenCaseStudy }: ProjectsPageProps) {
         </div>
       </div>
 
-      {/* Grid de Projetos */}
       {filtered.length === 0 ? (
-        <div className="surface-card rounded-2xl p-10 text-center">
-          <p className="text-sm text-[var(--muted)]">Nenhum projeto encontrado para &ldquo;{query}&rdquo;.</p>
+        <div className="editorial-panel p-10 text-center">
+          <p className="font-mono-tech text-xs text-[var(--muted)]">
+            {lang === 'en' ? `NO PROJECTS FOUND FOR "${query}".` : `NENHUM PROJETO ENCONTRADO PARA "${query}".`}
+          </p>
           <button
             type="button"
             onClick={() => {
               setFilter('todos');
               setQuery('');
             }}
-            className="mt-3 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-white"
+            className="btn-primary mt-4 px-4 py-2 font-mono-tech text-xs font-semibold uppercase"
           >
-            Limpar filtros
+            {lang === 'en' ? 'Reset filters' : 'Resetar filtros'}
           </button>
         </div>
       ) : (
-        <motion.div layout className="grid gap-5 md:grid-cols-2">
-          {filtered.map((project) => (
-            <motion.div key={project.slug} layout transition={{ duration: 0.28 }}>
-              <TiltCard className="h-full p-6">
-                <div className="flex h-full flex-col justify-between gap-4">
-                  <div>
-                    <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] text-[var(--muted)]">
-                      <span className="truncate">{project.dominio}</span>
-                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 font-sans text-[10px] font-bold text-emerald-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        {project.statusLabel}
-                      </span>
-                    </div>
-
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
-                      <Sparkles className="h-3 w-3" />
-                      {project.badge}
-                    </span>
-
-                    <h2 className="mt-2.5 text-xl font-bold text-[var(--text)]">{project.nome}</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{project.descricao}</p>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {project.tecnologias.map((tech) => (
-                        <button
-                          key={tech}
-                          type="button"
-                          onClick={() => setQuery(tech)}
-                          className="rounded-lg border border-[var(--line)] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                        >
-                          {tech}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-4">
-                    <button
-                      type="button"
-                      onClick={() => onOpenCaseStudy(project)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
-                    >
-                      Estudo de Caso
-                    </button>
-                    {project.demo && (
-                      <a
-                        href={project.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        Ao Vivo
-                      </a>
-                    )}
-                    {project.github && (
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--muted)] hover:text-[var(--text)]"
-                      >
-                        <Code2 className="h-3.5 w-3.5" />
-                        GitHub
-                      </a>
-                    )}
-                    {project.pdf && (
-                      <a
-                        href={project.pdf}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-2)] hover:underline"
-                      >
-                        <FileText className="h-3.5 w-3.5" />
-                        PDF
-                      </a>
-                    )}
-                  </div>
+        <motion.div
+          layout
+          className="grid grid-cols-1 gap-px border border-[var(--line)] bg-[var(--line)] md:grid-cols-2 2xl:grid-cols-3"
+        >
+          {filtered.map((project, idx) => (
+            <motion.article
+              key={project.slug}
+              layout
+              transition={{ duration: 0.25 }}
+              className="flex flex-col justify-between gap-6 bg-[var(--bg)] p-5 transition-colors hover:bg-[var(--surface)] sm:p-6"
+            >
+              <div className="min-w-0">
+                <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3 font-mono-tech text-[11px] text-[var(--muted)]">
+                  <span className="min-w-0 truncate">
+                    <strong className="text-[var(--accent)]">{String(idx + 1).padStart(2, '0')}</strong> ·{' '}
+                    {project.dominio}
+                  </span>
+                  <span className="shrink-0 uppercase text-[var(--text)]">{project.statusLabel}</span>
                 </div>
-              </TiltCard>
-            </motion.div>
+
+                {project.preview && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenCaseStudy(project)}
+                    className="group mb-4 block w-full overflow-hidden border border-[var(--line)] bg-[var(--surface-elevated)]"
+                  >
+                    <img
+                      src={project.preview}
+                      alt={`Preview de ${project.nome}`}
+                      loading="lazy"
+                      className="aspect-[16/10] w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]"
+                    />
+                  </button>
+                )}
+
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--accent-2)]">
+                  {project.badge}
+                </span>
+
+                <h2 className="font-editorial mt-2 text-xl font-bold text-[var(--text)] sm:text-2xl">
+                  {project.nome}
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">{project.descricao}</p>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {project.tecnologias.map((tech) => (
+                    <button
+                      key={tech}
+                      type="button"
+                      onClick={() => setQuery(tech)}
+                      className="border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    >
+                      {tech}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-4 font-mono-tech text-xs uppercase tracking-wider">
+                <button
+                  type="button"
+                  onClick={() => onOpenCaseStudy(project)}
+                  className="btn-primary px-3.5 py-2 font-semibold"
+                >
+                  {lang === 'en' ? 'Case Study' : 'Estudo de Caso'}
+                </button>
+                {project.demo && (
+                  <a
+                    href={project.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--text)] hover:text-[var(--accent)]"
+                  >
+                    {lang === 'en' ? 'Live' : 'Ao Vivo'}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                )}
+                {project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--text)]"
+                  >
+                    <Code2 className="h-3.5 w-3.5" />
+                    GitHub
+                  </a>
+                )}
+                {project.pdf && (
+                  <a
+                    href={project.pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--accent-2)] hover:underline"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    PDF
+                  </a>
+                )}
+              </div>
+            </motion.article>
           ))}
         </motion.div>
       )}

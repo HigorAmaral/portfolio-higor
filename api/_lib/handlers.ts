@@ -195,6 +195,29 @@ export async function handleContatoPost(payload: Record<string, unknown>, ip: st
     return { status: 429, body: { erro: rateError } };
   }
 
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const toEmail = process.env.CONTACT_TO_EMAIL?.trim() || 'amarahigor@gmail.com';
+  if (resendKey) {
+    try {
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'Portfolio Higor Fritz <onboarding@resend.dev>',
+          to: [toEmail],
+          reply_to: email,
+          subject: `[Portfólio] ${assunto} — ${nome}`,
+          text: `Nome: ${nome}\nE-mail: ${email}\nAssunto: ${assunto}\n\nMensagem:\n${mensagem}`,
+        }),
+      });
+    } catch (err) {
+      console.error('Falha ao enviar e-mail via Resend:', err);
+    }
+  }
+
   const webhook = process.env.CONTACT_WEBHOOK_URL?.trim();
   if (webhook) {
     try {
