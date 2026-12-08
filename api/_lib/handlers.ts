@@ -6,7 +6,7 @@ import {
   listRecados,
   pingStorage,
   sanitizeText,
-} from './store';
+} from './store.js';
 
 export interface ApiResult {
   status: number;

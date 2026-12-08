@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { handleRecadosGet, handleRecadosPost } from './_lib/handlers';
+import { handleRecadosGet, handleRecadosPost } from './_lib/handlers.js';
 
 function extractIp(req: VercelRequest): string {
   const forwarded = req.headers['x-forwarded-for'];
