@@ -1,9 +1,10 @@
-import { getFocusPillars, PROFILE, SKILLS } from '../data/portfolio';
+import { getFocusPillars, getSkills, PROFILE } from '../data/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 
 export function AboutPage() {
   const { lang } = useLanguage();
   const pillars = getFocusPillars(lang);
+  const skills = getSkills(lang);
 
   return (
     <div className="space-y-16 pt-6">
@@ -119,7 +120,7 @@ export function AboutPage() {
           {lang === 'en' ? 'TECHNICAL SPECIFICATION' : 'ESPECIFICAÇÃO TÉCNICA'}
         </span>
         <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-          {SKILLS.map((group) => (
+          {skills.map((group) => (
             <div key={group.titulo} className="grid gap-4 py-6 md:grid-cols-12 md:items-start">
               <div className="md:col-span-4">
                 <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--accent-2)]">

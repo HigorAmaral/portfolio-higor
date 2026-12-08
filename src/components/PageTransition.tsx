@@ -1,6 +1,7 @@
 import { motion, type Variants } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 type TransitionMode = 'zoomBlur' | 'slide3d' | 'iris' | 'curtain' | 'diagonal';
 
@@ -13,13 +14,22 @@ const ROUTE_PRESETS: Record<string, TransitionMode> = {
   '/contato': 'diagonal',
 };
 
-const ROUTE_LABELS: Record<string, string> = {
+const ROUTE_LABELS_PT: Record<string, string> = {
   '/': '01 · INÍCIO',
   '/projetos': '02 · PROJETOS',
   '/sobre': '03 · SOBRE & STACK',
   '/trajetoria': '04 · TRAJETÓRIA',
   '/recados': '05 · MURAL & API',
   '/contato': '06 · CONTATO',
+};
+
+const ROUTE_LABELS_EN: Record<string, string> = {
+  '/': '01 · HOME',
+  '/projetos': '02 · PROJECTS',
+  '/sobre': '03 · ABOUT & STACK',
+  '/trajetoria': '04 · JOURNEY',
+  '/recados': '05 · GUESTBOOK & API',
+  '/contato': '06 · CONTACT',
 };
 
 const EASE_STUDIO: [number, number, number, number] = [0.76, 0, 0.24, 1];
@@ -112,8 +122,10 @@ const PAGE_VARIANTS: Record<TransitionMode, Variants> = {
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const { lang } = useLanguage();
   const activeMode = ROUTE_PRESETS[pathname] ?? 'zoomBlur';
-  const routeLabel = ROUTE_LABELS[pathname] ?? 'PORTFÓLIO';
+  const labels = lang === 'en' ? ROUTE_LABELS_EN : ROUTE_LABELS_PT;
+  const routeLabel = labels[pathname] ?? (lang === 'en' ? 'PORTFOLIO' : 'PORTFÓLIO');
 
   return (
     <div className="relative" style={{ perspective: '1200px' }}>

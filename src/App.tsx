@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -16,17 +16,18 @@ import { JourneyPage } from './pages/JourneyPage';
 import { GuestbookPage } from './pages/GuestbookPage';
 import { ContactPage } from './pages/ContactPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { PROJECTS, type ProjectItem } from './data/portfolio';
+import { getProjects, type ProjectItem } from './data/portfolio';
 
 function AppShell() {
+  const { lang } = useLanguage();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [toast, setToast] = useState<string | null>(null);
 
   const selectedSlug = searchParams.get('projeto');
   const selectedProject = useMemo(
-    () => (selectedSlug ? PROJECTS.find((p) => p.slug === selectedSlug) ?? null : null),
-    [selectedSlug]
+    () => (selectedSlug ? getProjects(lang).find((p) => p.slug === selectedSlug) ?? null : null),
+    [selectedSlug, lang]
   );
 
   const openCaseStudy = (project: ProjectItem) => {

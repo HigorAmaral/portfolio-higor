@@ -19,7 +19,7 @@ export interface ProjectItem {
   tecnologias: string[];
   github: string;
   demo: string;
-  preview?: string;
+  preview: string;
   pdf?: string;
   status: 'concluido' | 'em_andamento';
   statusLabel: string;
@@ -207,6 +207,74 @@ export const SKILLS: SkillGroup[] = [
   },
 ];
 
+export const SKILLS_EN: SkillGroup[] = [
+  {
+    titulo: 'Front-end & Motion',
+    subtitulo: 'Reactive Interfaces',
+    descricao: 'Modern SPAs focused on fluidity, page transitions, accessibility, and design systems.',
+    tecnologias: [
+      { nome: 'React 19', core: true },
+      { nome: 'TypeScript', core: true },
+      { nome: 'Vite', core: true },
+      { nome: 'Framer Motion', core: true },
+      { nome: 'Vue 3 / Pinia' },
+      { nome: 'Nuxt 3' },
+      { nome: 'Tailwind CSS' },
+    ],
+  },
+  {
+    titulo: 'Back-end & Serverless',
+    subtitulo: 'APIs & Business Rules',
+    descricao: 'Decoupled architecture, JWT authentication, OpenAPI documentation, and unified deployment.',
+    tecnologias: [
+      { nome: 'Python', core: true },
+      { nome: 'Django & DRF', core: true },
+      { nome: 'Vercel Functions', core: true },
+      { nome: 'Node.js' },
+      { nome: 'Prisma ORM' },
+      { nome: 'OpenAPI / Swagger' },
+      { nome: 'JWT / OAuth2' },
+    ],
+  },
+  {
+    titulo: 'Data, AI & Mobile',
+    subtitulo: 'Persistence & Innovation',
+    descricao: 'Production relational databases, Gemini models, and cross-platform mobile apps.',
+    tecnologias: [
+      { nome: 'PostgreSQL / Neon', core: true },
+      { nome: 'Google Gemini', core: true },
+      { nome: 'Flutter & Dart', core: true },
+      { nome: 'SQLite' },
+      { nome: 'OCR / Automation' },
+      { nome: 'Material Design 3' },
+    ],
+  },
+  {
+    titulo: 'Engineering & Processes',
+    subtitulo: 'Quality & Research',
+    descricao: 'Organizational process mapping, requirements engineering, versioning, and LGPD compliance.',
+    tecnologias: [
+      { nome: 'BPMN / PEMM', core: true },
+      { nome: 'Scientific LaTeX', core: true },
+      { nome: 'Git & GitHub' },
+      { nome: 'GitHub Actions CI' },
+      { nome: 'Docker / Linux' },
+      { nome: 'LGPD & Security' },
+    ],
+  },
+  {
+    titulo: 'Communication & Languages',
+    subtitulo: 'Team Collaboration',
+    descricao: 'Industrial logistics experience, junior enterprise leadership, and fluent technical reading.',
+    tecnologias: [
+      { nome: 'Intermediate English (4 yrs KNN)', core: true },
+      { nome: 'Co-founder DATA Jr.' },
+      { nome: 'Agile Methodologies' },
+      { nome: 'Figma Prototyping' },
+    ],
+  },
+];
+
 export const PROJECTS: ProjectItem[] = [
   {
     slug: 'gestaopro-erp-crm',
@@ -296,6 +364,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['JavaScript', 'Google Sheets API', 'Gestão Financeira', 'Estoque', 'Automação'],
     github: 'https://github.com/HigorAmaral/data-jr-gestao',
     demo: '',
+    preview: '/previews/data-jr-gestao.png',
     status: 'concluido',
     statusLabel: 'Ativo na EJ',
     categoria: 'fullstack',
@@ -321,6 +390,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['Python', 'Django REST', 'Google Gemini', 'Nuxt 3', 'BPMN'],
     github: 'https://github.com/HigorAmaral/processlens',
     demo: '',
+    preview: '/previews/processlens.png',
     status: 'em_andamento',
     statusLabel: 'Em evolução',
     categoria: 'ia',
@@ -345,6 +415,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['Python', 'HUD Flutuante', 'Automação', 'Acesso Remoto', 'CI/Auto-Update'],
     github: 'https://github.com/HigorAmaral/aura-assistant',
     demo: '',
+    preview: '/previews/aura-os.png',
     status: 'em_andamento',
     statusLabel: 'Ativo',
     categoria: 'ia',
@@ -385,80 +456,6 @@ export const PROJECTS: ProjectItem[] = [
     },
   },
   {
-    slug: 'mobile-template-flutter',
-    nome: 'Template Mobile Flutter (Material 3)',
-    badge: 'Android / iOS · JWT + OTP',
-    dominio: 'github.com/HigorAmaral/Mobile_template',
-    descricao:
-      'Template arquitetural mobile em Flutter e Dart seguindo Google Material Design 3, com autenticação em duas etapas (JWT + OTP), envio de mídia e integração REST — base do app Marsupi.',
-    tecnologias: ['Flutter', 'Dart', 'Material Design 3', 'JWT + OTP', 'Testes'],
-    github: 'https://github.com/HigorAmaral/Mobile_template',
-    demo: '',
-    status: 'concluido',
-    statusLabel: 'Template Base',
-    categoria: 'frontend',
-    estudoCaso: {
-      titulo: 'Template Arquitetural Mobile em Flutter & Material 3',
-      badge: 'Flutter · Dart · JWT + OTP · Testes',
-      desafio:
-        'Criar uma base mobile reutilizável, limpa e testável para acelerar entregas multiplataforma com autenticação segura.',
-      solucao:
-        'Estrutura modular em Flutter/Dart com Material 3, fluxo completo JWT + OTP, upload de arquivos e suíte de testes unitários e de widgets.',
-      aprendizados:
-        'Arquitetura limpa em Dart, gerenciamento de tokens seguros no mobile e reutilização rápida em hackathons.',
-    },
-  },
-  {
-    slug: 'santory-pizzaria',
-    nome: 'Santory Pizzaria — Gestão & PDV',
-    badge: 'Projeto Integrador · IFC',
-    dominio: 'santoryfrontend-1.vercel.app',
-    descricao:
-      'Ecossistema integrado de gestão, PDV e delivery para pizzaria com SPA em Vue 3 (Vite) na Vercel e backend RESTful em Django no Render, com baixa automática de estoque.',
-    tecnologias: ['Vue 3', 'Vite', 'Python', 'Django REST', 'Vercel', 'Render'],
-    github: 'https://github.com/Santory-Pizzaria',
-    demo: 'https://santoryfrontend-1.vercel.app/login',
-    preview: '/previews/santory-pizzaria.png',
-    status: 'concluido',
-    statusLabel: 'Concluído',
-    categoria: 'fullstack',
-    estudoCaso: {
-      titulo: 'Santory Pizzaria — PDV, Cozinha & Controle de Insumos',
-      badge: 'Vue 3 · Django REST · 37 Requisitos Funcionais',
-      desafio:
-        'Substituir pedidos manuais em papel por um fluxo digital unificado do balcão/delivery até a cozinha e o estoque de ingredientes.',
-      solucao:
-        'SPA em Vue 3 desacoplada de API Django REST com 5 perfis de acesso (Admin, Atendente, Pizzaiolo, Entregador e Cliente) e baixa automática de insumos.',
-      aprendizados:
-        'Levantamento completo de requisitos (37 RFs), modelagem DER e trabalho em equipe multi-repositório.',
-    },
-  },
-  {
-    slug: 'ecoapack-b2b',
-    nome: 'EcoApack — Catálogo Industrial B2B',
-    badge: 'React 19 · Configurador & Zoom',
-    dominio: 'eco-park-application.vercel.app',
-    descricao:
-      'Plataforma B2B para indústria de embalagens sustentáveis com catálogo técnico, configurador de cores de corpo e tampa, lupa de zoom e envio de orçamentos via EmailJS.',
-    tecnologias: ['React 19', 'JavaScript', 'Bootstrap 5', 'EmailJS', 'Vercel'],
-    github: 'https://github.com/HigorAmaral/eco-park-application',
-    demo: 'https://eco-park-application.vercel.app',
-    preview: '/previews/ecoapack-b2b.png',
-    status: 'concluido',
-    statusLabel: 'Em produção',
-    categoria: 'frontend',
-    estudoCaso: {
-      titulo: 'EcoApack — Catálogo B2B Interativo',
-      badge: 'React 19 · EmailJS · Lupa Óptica',
-      desafio:
-        'Permitir que compradores B2B inspecionassem detalhes de baldes industriais, simulassem cores e solicitassem cotações rapidamente.',
-      solucao:
-        'SPA em React 19 com seletor dinâmico de cores, zoom por coordenadas do ponteiro e cotação serverless via EmailJS.',
-      aprendizados:
-        'Manipulação precisa de eventos de ponteiro, performance visual e UX voltada à conversão B2B.',
-    },
-  },
-  {
     slug: 'pesquisa-bsi-bpmn',
     nome: 'Pesquisa BSI: Microprocessos, BPM & LaTeX',
     badge: 'Pesquisa Científica · 50 Artigos',
@@ -468,6 +465,7 @@ export const PROJECTS: ProjectItem[] = [
     tecnologias: ['BPMN / BPM', 'LaTeX', 'Modelo PEMM', 'Matriz 5W2H', 'LGPD'],
     github: '',
     demo: '',
+    preview: '/previews/pesquisa-bsi-bpmn.png',
     pdf: '/docs/projeto-bsi-microprocessos.pdf',
     status: 'em_andamento',
     statusLabel: 'Pesquisa 2026',
@@ -481,6 +479,214 @@ export const PROJECTS: ProjectItem[] = [
         'Triagem sistemática de 50 artigos científicos, coautoria de revisão em LaTeX, modelagem formal de 4 fluxos BPMN e plano de ação 5W2H com requisitos funcionais e conformidade LGPD.',
       aprendizados:
         'Rigor metodológico em pesquisa científica, redação técnica em LaTeX e governança de processos.',
+    },
+  },
+];
+
+export const PROJECTS_EN: ProjectItem[] = [
+  {
+    slug: 'gestaopro-erp-crm',
+    nome: 'GestãoPro — Enterprise ERP & CRM',
+    badge: 'Flagship · 22 Integrated Modules',
+    dominio: 'gestao-empresa-one.vercel.app',
+    descricao:
+      'Complete business suite featuring Executive Dashboard, agile POS, CRM pipeline, Service Orders with dynamic Pix, WMS Inventory, Finance, OFX Bank Reconciliation, Fiscal Invoices, Production Planning (PCP), Time Tracking, and LGPD audit trails.',
+    tecnologias: ['TypeScript', 'React 19', 'Next.js 16', 'Prisma ORM', 'PostgreSQL', 'PWA'],
+    github: 'https://github.com/HigorAmaral/gestao-empresa',
+    demo: 'https://gestao-empresa-one.vercel.app',
+    preview: '/previews/gestaopro-erp-crm.png',
+    status: 'concluido',
+    statusLabel: 'In production',
+    categoria: 'fullstack',
+    featured: true,
+    estudoCaso: {
+      titulo: 'GestãoPro — Enterprise ERP & CRM (22 Modules)',
+      badge: 'TypeScript · Prisma · PostgreSQL · Forensic Audit',
+      desafio:
+        'Unify every critical SMB workflow—from POS sales and inventory to OFX reconciliation, fiscal invoicing, and HR time tracking—inside a single auditable, LGPD-compliant web platform.',
+      solucao:
+        'Modular 22-module architecture with strongly typed Prisma ORM models on PostgreSQL (Neon Serverless), dynamic Pix payments on Service Orders, Employee Portal, and immutable audit logs.',
+      aprendizados:
+        'Complex enterprise domain modeling, financial reconciliation, fine-grained RBAC permissions, and performance optimization in large full-stack apps.',
+    },
+  },
+  {
+    slug: 'forno-e-mesa',
+    nome: 'Forno & Mesa — Hospitality & POS Suite',
+    badge: 'POS · KDS · QR Menu · P&L',
+    dominio: 'forno-e-mesa.vercel.app',
+    descricao:
+      'End-to-end management platform for bakeries, cafés, and restaurants with agile POS, table-isolated QR Menu, real-time Kitchen Display System (KDS), loyalty program, and Financial/P&L module.',
+    tecnologias: ['TypeScript', 'React', 'Prisma', 'PostgreSQL', 'POS & KDS', 'Vercel'],
+    github: 'https://github.com/HigorAmaral/forno-e-mesa',
+    demo: 'https://forno-e-mesa.vercel.app',
+    preview: '/previews/forno-e-mesa.png',
+    status: 'concluido',
+    statusLabel: 'In production',
+    categoria: 'fullstack',
+    featured: true,
+    estudoCaso: {
+      titulo: 'Forno & Mesa — POS, KDS & Financial Ecosystem',
+      badge: 'Full-Stack · QR Menu · P&L',
+      desafio:
+        'Eliminate bottlenecks between dining room, cashier, and kitchen by connecting customer QR orders directly to kitchen prep screens (KDS) and automated financial closing.',
+      solucao:
+        'Isolated workflows for QR Menu ordering, cashier POS, live Kitchen Display System, loyalty engine, and automated P&L reporting backed by PostgreSQL.',
+      aprendizados:
+        'Real-time order state orchestration, high-speed counter UX, and automated accounting consolidation.',
+    },
+  },
+  {
+    slug: 'marsupi-copiloto-pedagogico',
+    nome: 'Marsupi — Inclusive Teaching Copilot',
+    badge: '24h Hackathon · IFC Software Factory 2026',
+    dominio: 'delta.fabricadesoftware.ifc.edu.br',
+    descricao:
+      'Web and mobile platform built in a 24h marathon to support 1st-grade teachers: photo-based attendance OCR, AI activity adaptation (BNCC), and pedagogical reports designed around LGPD privacy.',
+    tecnologias: ['Python', 'Django REST', 'Google Gemini', 'Vue 3', 'Flutter', 'Celery'],
+    github: 'https://github.com/Hackathon-Fabrica-2k26',
+    demo: 'https://delta.fabricadesoftware.ifc.edu.br/',
+    preview: '/previews/marsupi-copiloto-pedagogico.png',
+    status: 'concluido',
+    statusLabel: 'In production',
+    categoria: 'ia',
+    featured: true,
+    estudoCaso: {
+      titulo: 'Marsupi — Inclusive Teaching Copilot (24h Hackathon)',
+      badge: 'Django REST · Gemini · Vue 3 · Flutter · LGPD',
+      desafio:
+        'Build a full web and mobile solution in 24 continuous hours to help teachers adapt classroom activities and spot early pedagogical needs without clinical diagnosis and with strict child-data privacy.',
+      solucao:
+        'Django REST Framework backend with Celery async queues and Google Gemini, Vue 3 + Vuetify web client, and Flutter mobile app featuring attendance OCR and anonymized guardian consent codes.',
+      aprendizados:
+        'Shipping a cross-platform ecosystem under intense time pressure, privacy by design (LGPD), and applied generative AI.',
+    },
+  },
+  {
+    slug: 'data-jr-gestao',
+    nome: 'DATA Jr. — Business & Sheets Management',
+    badge: 'Junior Enterprise · IFC Araquari',
+    dominio: 'github.com/HigorAmaral/data-jr-gestao',
+    descricao:
+      'Financial, Administrative, and Inventory management system synced with Google Sheets, built to structure daily operations at DATA Jr., co-founded at IFC Araquari.',
+    tecnologias: ['JavaScript', 'Google Sheets API', 'Financial Control', 'Inventory', 'Automation'],
+    github: 'https://github.com/HigorAmaral/data-jr-gestao',
+    demo: '',
+    preview: '/previews/data-jr-gestao.png',
+    status: 'concluido',
+    statusLabel: 'Active at JE',
+    categoria: 'fullstack',
+    featured: true,
+    estudoCaso: {
+      titulo: 'DATA Jr. Management — Financial & Administrative Operations',
+      badge: 'Co-founder · Financial Automation · Google Sheets',
+      desafio:
+        'Establish monthly/annual financial tracking, administrative routines, and inventory control for a newly founded junior enterprise with zero licensing costs.',
+      solucao:
+        'Web dashboard integrated with automated Google Sheets workbooks for monthly/annual cashflow tracking, incoming/outgoing records, and standardized operational routines.',
+      aprendizados:
+        'Translating junior enterprise governance needs into simple, auditable software adopted daily by the team.',
+    },
+  },
+  {
+    slug: 'processlens',
+    nome: 'ProcessLens — AI Process & Document Analyzer',
+    badge: 'Django REST · Gemini · Nuxt 3',
+    dominio: 'github.com/HigorAmaral/processlens',
+    descricao:
+      'Intelligent analyzer for organizational processes and documents powered by generative AI, pairing a Django REST + Google Gemini API with a reactive Nuxt 3 interface.',
+    tecnologias: ['Python', 'Django REST', 'Google Gemini', 'Nuxt 3', 'BPMN'],
+    github: 'https://github.com/HigorAmaral/processlens',
+    demo: '',
+    preview: '/previews/processlens.png',
+    status: 'em_andamento',
+    statusLabel: 'In progress',
+    categoria: 'ia',
+    estudoCaso: {
+      titulo: 'ProcessLens — Intelligent Document & Process Diagnostics',
+      badge: 'Python · Django REST · Gemini · Nuxt 3',
+      desafio:
+        'Cut down manual reading, triage, and bottleneck discovery across lengthy operational documents and organizational workflows.',
+      solucao:
+        'Document ingestion pipeline in Django REST Framework connected to Google Gemini to extract structured steps, risks, and improvement opportunities displayed in Nuxt 3.',
+      aprendizados:
+        'Structured-output prompt engineering, back-end document parsing, and Nuxt 3 + DRF integration.',
+    },
+  },
+  {
+    slug: 'aura-os',
+    nome: 'AURA OS 5.0 — Personal Assistant',
+    badge: 'Maestri 2D Board · HUD · Remote Access',
+    dominio: 'github.com/HigorAmaral/aura-assistant',
+    descricao:
+      'Personal assistant featuring the Maestri 2D board, floating HUD overlay, 4G/5G remote access bridge, and automatic self-updates via the main branch.',
+    tecnologias: ['Python', 'Floating HUD', 'Automation', 'Remote Access', 'Auto-Update'],
+    github: 'https://github.com/HigorAmaral/aura-assistant',
+    demo: '',
+    preview: '/previews/aura-os.png',
+    status: 'em_andamento',
+    statusLabel: 'Active',
+    categoria: 'ia',
+    estudoCaso: {
+      titulo: 'AURA OS 5.0 — Personal Environment with HUD & Remote Bridge',
+      badge: 'Python · Maestri 2D · Auto-Update',
+      desafio:
+        'Centralize personal commands, 2D visual workspace management, and secure remote access even outside the local network.',
+      solucao:
+        'Python desktop suite with a lightweight floating HUD, interactive Maestri 2D canvas, secure 4G/5G remote bridge, and automated updates synced from main.',
+      aprendizados:
+        'Low-latency overlay interfaces, resilient remote communication, and continuous auto-update cycles.',
+    },
+  },
+  {
+    slug: 'swot-kahoot',
+    nome: 'SWOT Kahoot — Interactive Classroom Quiz',
+    badge: 'Real-Time · IFC Classroom',
+    dominio: 'swot-kahoot.vercel.app',
+    descricao:
+      'Kahoot-style gamified web platform built for an interactive classroom session on SWOT Analysis and IT Management Functions.',
+    tecnologias: ['TypeScript', 'React', 'Gamification', 'Vercel'],
+    github: 'https://github.com/HigorAmaral/swot-kahoot',
+    demo: 'https://swot-kahoot.vercel.app',
+    preview: '/previews/swot-kahoot.png',
+    status: 'concluido',
+    statusLabel: 'In production',
+    categoria: 'frontend',
+    estudoCaso: {
+      titulo: 'SWOT Kahoot — Gamified Learning for IT Management',
+      badge: 'TypeScript · Real-Time · Vercel',
+      desafio:
+        'Make SWOT Analysis and Administrative Functions engaging for live classes using students’ smartphones.',
+      solucao:
+        'Mobile-first responsive web app with timed questions, live scoring, and instant visual feedback hosted on Vercel.',
+      aprendizados:
+        'Designing responsive, real-time interactive experiences for simultaneous classroom participation.',
+    },
+  },
+  {
+    slug: 'pesquisa-bsi-bpmn',
+    nome: 'BSI Research: Microprocesses, BPM & LaTeX',
+    badge: 'Scientific Research · 50 Papers',
+    dominio: 'ifc-araquari.edu.br/bsi',
+    descricao:
+      'Systematic literature review in LaTeX ("The Use of Process Mapping and BPM Methodology in Organizations") screening 50 papers, plus formal BPMN modeling, PEMM, 5W2H, and LGPD compliance.',
+    tecnologias: ['BPMN / BPM', 'LaTeX', 'PEMM Model', '5W2H Matrix', 'LGPD'],
+    github: '',
+    demo: '',
+    preview: '/previews/pesquisa-bsi-bpmn.png',
+    pdf: '/docs/projeto-bsi-microprocessos.pdf',
+    status: 'em_andamento',
+    statusLabel: 'Research 2026',
+    categoria: 'ia',
+    estudoCaso: {
+      titulo: 'Academic Research — Systematic Review & BPMN Modeling (IFC)',
+      badge: '50 Papers · LaTeX · BPMN · PEMM · LGPD',
+      desafio:
+        'Consolidate scientific evidence on organizational BPM and diagnose the maturity of academic student microprocesses at IFC.',
+      solucao:
+        'Systematic screening of 50 scientific papers, co-authored LaTeX review, formal modeling of 4 BPMN flows, and a 5W2H action plan with LGPD requirements.',
+      aprendizados:
+        'Methodological rigor in scientific research, technical LaTeX typesetting, and process governance.',
     },
   },
 ];
@@ -674,6 +880,14 @@ export const FAQS_EN: FaqItem[] = [
       'Very fast. Combining an integrated IT Technician degree with Information Systems and production work across TypeScript/React, Vue/Nuxt, Python/Django, and Flutter/Dart makes picking up new stacks and DevOps pipelines straightforward.',
   },
 ];
+
+export function getProjects(lang: Lang): ProjectItem[] {
+  return lang === 'en' ? PROJECTS_EN : PROJECTS;
+}
+
+export function getSkills(lang: Lang): SkillGroup[] {
+  return lang === 'en' ? SKILLS_EN : SKILLS;
+}
 
 export function getTimeline(lang: Lang): TimelineItem[] {
   return lang === 'en' ? TIMELINE_EN : TIMELINE;

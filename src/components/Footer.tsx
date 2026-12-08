@@ -1,6 +1,8 @@
 import { PROFILE } from '../data/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 
 export function Footer() {
+  const { lang } = useLanguage();
   return (
     <footer className="relative z-10 mt-20 border-t border-[var(--line)] bg-[var(--surface)]">
       <div className="flex w-full flex-col items-start justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-8 lg:px-12">
@@ -24,7 +26,7 @@ export function Footer() {
             Lattes ↗
           </a>
           <a href={`mailto:${PROFILE.email}`} className="hover:text-[var(--accent)]">
-            E-mail ↗
+            {lang === 'en' ? 'Email ↗' : 'E-mail ↗'}
           </a>
         </div>
       </div>

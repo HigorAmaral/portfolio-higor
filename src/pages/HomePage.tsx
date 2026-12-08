@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowDownToLine, ArrowUpRight } from 'lucide-react';
-import { PROFILE, PROJECTS, type ProjectItem } from '../data/portfolio';
+import { PROFILE, getProjects, type ProjectItem } from '../data/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 
 interface HomePageProps {
@@ -14,6 +14,7 @@ export function HomePage({ onOpenCaseStudy }: HomePageProps) {
   const [roleIdx, setRoleIdx] = useState(0);
 
   const roles = lang === 'en' ? PROFILE.typewriterRolesEn : PROFILE.typewriterRoles;
+  const projects = getProjects(lang);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -22,7 +23,7 @@ export function HomePage({ onOpenCaseStudy }: HomePageProps) {
     return () => clearInterval(id);
   }, [roles.length]);
 
-  const selectedProjects = PROJECTS.slice(0, 5);
+  const selectedProjects = projects.slice(0, 5);
 
   return (
     <div className="space-y-16 pt-6 sm:space-y-20 sm:pt-10">
@@ -66,7 +67,7 @@ export function HomePage({ onOpenCaseStudy }: HomePageProps) {
                 to="/projetos"
                 className="btn-primary px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-widest"
               >
-                {lang === 'en' ? `Explore Projects (${PROJECTS.length})` : `Explorar Projetos (${PROJECTS.length})`}
+                {lang === 'en' ? `Explore Projects (${projects.length})` : `Explorar Projetos (${projects.length})`}
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
               <a
@@ -124,7 +125,7 @@ export function HomePage({ onOpenCaseStudy }: HomePageProps) {
             to="/projetos"
             className="inline-flex items-center gap-1.5 font-mono-tech text-xs font-semibold uppercase tracking-widest text-[var(--text)] transition hover:text-[var(--accent)]"
           >
-            {lang === 'en' ? `View all (${PROJECTS.length})` : `Ver todos (${PROJECTS.length})`}
+            {lang === 'en' ? `View all (${projects.length})` : `Ver todos (${projects.length})`}
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>

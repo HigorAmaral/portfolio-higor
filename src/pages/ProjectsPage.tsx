@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Code2, FileText, Search, X } from 'lucide-react';
-import { PROJECTS, type ProjectCategory, type ProjectItem } from '../data/portfolio';
+import { getProjects, type ProjectCategory, type ProjectItem } from '../data/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 
 interface ProjectsPageProps {
@@ -12,6 +12,8 @@ export function ProjectsPage({ onOpenCaseStudy }: ProjectsPageProps) {
   const { lang } = useLanguage();
   const [filter, setFilter] = useState<'todos' | ProjectCategory>('todos');
   const [query, setQuery] = useState('');
+
+  const projects = useMemo(() => getProjects(lang), [lang]);
 
   const categories: { id: 'todos' | ProjectCategory; label: string }[] =
     lang === 'en'
@@ -30,17 +32,17 @@ export function ProjectsPage({ onOpenCaseStudy }: ProjectsPageProps) {
 
   const counts = useMemo(
     () => ({
-      todos: PROJECTS.length,
-      fullstack: PROJECTS.filter((p) => p.categoria === 'fullstack').length,
-      ia: PROJECTS.filter((p) => p.categoria === 'ia').length,
-      frontend: PROJECTS.filter((p) => p.categoria === 'frontend').length,
+      todos: projects.length,
+      fullstack: projects.filter((p) => p.categoria === 'fullstack').length,
+      ia: projects.filter((p) => p.categoria === 'ia').length,
+      frontend: projects.filter((p) => p.categoria === 'frontend').length,
     }),
-    []
+    [projects]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PROJECTS.filter((p) => {
+    return projects.filter((p) => {
       const catOk = filter === 'todos' || p.categoria === filter;
       if (!catOk) return false;
       if (!q) return true;
@@ -50,7 +52,7 @@ export function ProjectsPage({ onOpenCaseStudy }: ProjectsPageProps) {
         p.tecnologias.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [filter, query]);
+  }, [filter, query, projects]);
 
   return (
     <div className="space-y-10 pt-6">
@@ -162,7 +164,7 @@ export function ProjectsPage({ onOpenCaseStudy }: ProjectsPageProps) {
                   >
                     <img
                       src={project.preview}
-                      alt={`Preview de ${project.nome}`}
+                      alt={lang === 'en' ? `Preview of ${project.nome}` : `Preview de ${project.nome}`}
                       loading="lazy"
                       className="aspect-[16/10] w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]"
                     />

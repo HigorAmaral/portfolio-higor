@@ -195,7 +195,9 @@ export function GuestbookPage({ onNotify }: { onNotify: (msg: string) => void })
 
         <aside className="space-y-6 lg:col-span-5">
           <div className="editorial-panel p-6 font-mono-tech text-xs">
-            <span className="font-semibold uppercase tracking-widest text-[var(--text)]">TELEMETRIA /API/HEALTHZ</span>
+            <span className="font-semibold uppercase tracking-widest text-[var(--text)]">
+              {lang === 'en' ? 'TELEMETRY /API/HEALTHZ' : 'TELEMETRIA /API/HEALTHZ'}
+            </span>
             {health ? (
               <div className="mt-4 divide-y divide-[var(--line)] text-[var(--muted)]">
                 <div className="flex justify-between py-2.5">
@@ -211,12 +213,14 @@ export function GuestbookPage({ onNotify }: { onNotify: (msg: string) => void })
                   <span className="text-[var(--text)]">{health.storage}</span>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <span>LATENCY</span>
+                  <span>{lang === 'en' ? 'LATENCY' : 'LATÊNCIA'}</span>
                   <span className="text-[var(--text)]">{health.responseTimeMs} ms</span>
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-[var(--muted)]">Consultando /api/healthz...</p>
+              <p className="mt-3 text-[var(--muted)]">
+                {lang === 'en' ? 'Checking /api/healthz...' : 'Consultando /api/healthz...'}
+              </p>
             )}
           </div>
 
