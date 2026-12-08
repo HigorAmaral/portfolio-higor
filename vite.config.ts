@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
+  handleAdminDelete,
+  handleAdminGet,
+  handleAdminPatch,
   handleContatoPost,
   handleHealthz,
   handleOpenApi,
@@ -72,6 +75,25 @@ function localApiPlugin(): Plugin {
           if (url === '/api/openapi' && req.method === 'GET') {
             const result = handleOpenApi();
             return sendJson(res, result.status, result.body);
+          }
+
+          if (url === '/api/admin') {
+            const auth = typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined;
+            if (req.method === 'GET') {
+              const result = await handleAdminGet(auth);
+              return sendJson(res, result.status, result.body);
+            }
+            if (req.method === 'PATCH') {
+              const body = await readJsonBody(req);
+              const result = await handleAdminPatch(auth, body);
+              return sendJson(res, result.status, result.body);
+            }
+            if (req.method === 'DELETE') {
+              const body = await readJsonBody(req);
+              const result = await handleAdminDelete(auth, body);
+              return sendJson(res, result.status, result.body);
+            }
+            return sendJson(res, 405, { erro: 'Método não permitido.' });
           }
 
           return sendJson(res, 404, { erro: 'Endpoint não encontrado.' });

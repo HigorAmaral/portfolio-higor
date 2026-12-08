@@ -1,12 +1,18 @@
+import { timingSafeEqual } from 'node:crypto';
 import {
   checkRateLimit,
   createRecado,
+  deleteContatoAdmin,
+  deleteRecadoAdmin,
   getStorageMode,
   hasBlockedContent,
+  listAllRecadosAdmin,
+  listContatosAdmin,
   listRecados,
   pingStorage,
   sanitizeText,
   saveContato,
+  updateRecadoAdmin,
 } from './store.js';
 
 export interface ApiResult {
@@ -255,4 +261,77 @@ export function handleOpenApi(): ApiResult {
     status: 200,
     body: OPENAPI_SPEC,
   };
+}
+
+function verifyAdminAuth(authHeader?: string): ApiResult | null {
+  const configured = process.env.ADMIN_PASSWORD?.trim();
+  if (!configured) {
+    return {
+      status: 503,
+      body: { erro: 'ADMIN_PASSWORD não configurada nas variáveis de ambiente.' },
+    };
+  }
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const a = Buffer.from(token);
+  const b = Buffer.from(configured);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+    return { status: 401, body: { erro: 'Senha inválida.' } };
+  }
+  return null;
+}
+
+export async function handleAdminGet(authHeader?: string): Promise<ApiResult> {
+  const authError = verifyAdminAuth(authHeader);
+  if (authError) return authError;
+
+  const [recados, contatos] = await Promise.all([listAllRecadosAdmin(), listContatosAdmin()]);
+  return { status: 200, body: { recados, contatos } };
+}
+
+export async function handleAdminPatch(
+  authHeader: string | undefined,
+  payload: Record<string, unknown>
+): Promise<ApiResult> {
+  const authError = verifyAdminAuth(authHeader);
+  if (authError) return authError;
+
+  const id = Number(payload.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return { status: 400, body: { erro: 'ID inválido.' } };
+  }
+
+  const fields: { resposta?: string; visivel?: boolean } = {};
+  if (payload.resposta !== undefined) {
+    fields.resposta = sanitizeText(payload.resposta, 400);
+  }
+  if (typeof payload.visivel === 'boolean') {
+    fields.visivel = payload.visivel;
+  }
+
+  const updated = await updateRecadoAdmin(id, fields);
+  if (!updated) {
+    return { status: 404, body: { erro: 'Recado não encontrado.' } };
+  }
+  return { status: 200, body: { ok: true, recado: updated } };
+}
+
+export async function handleAdminDelete(
+  authHeader: string | undefined,
+  payload: Record<string, unknown>
+): Promise<ApiResult> {
+  const authError = verifyAdminAuth(authHeader);
+  if (authError) return authError;
+
+  const id = Number(payload.id);
+  const type = String(payload.type || '');
+  if (!Number.isInteger(id) || id <= 0 || (type !== 'recado' && type !== 'contato')) {
+    return { status: 400, body: { erro: 'Parâmetros inválidos.' } };
+  }
+
+  if (type === 'recado') {
+    await deleteRecadoAdmin(id);
+  } else {
+    await deleteContatoAdmin(id);
+  }
+  return { status: 200, body: { ok: true } };
 }

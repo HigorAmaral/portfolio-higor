@@ -16,6 +16,7 @@ import { AboutPage } from './pages/AboutPage';
 import { JourneyPage } from './pages/JourneyPage';
 import { GuestbookPage } from './pages/GuestbookPage';
 import { ContactPage } from './pages/ContactPage';
+import { AdminPage } from './pages/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { getProjects, type ProjectItem } from './data/portfolio';
 
@@ -107,6 +108,14 @@ function AppShell() {
               element={
                 <PageTransition>
                   <ContactPage onNotify={notify} />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <PageTransition>
+                  <AdminPage onNotify={notify} />
                 </PageTransition>
               }
             />

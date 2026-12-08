@@ -9,6 +9,15 @@ export interface RecadoItem {
   visivel: boolean;
 }
 
+export interface ContatoItem {
+  id: number;
+  nome: string;
+  email: string;
+  assunto: string;
+  mensagem: string;
+  criado_em: string;
+}
+
 const SEED_RECADOS: RecadoItem[] = [
   {
     id: 1,
@@ -30,7 +39,9 @@ const SEED_RECADOS: RecadoItem[] = [
 
 // Armazenamento em memória (usado como fallback quando DATABASE_URL não está configurado)
 const memoryRecados: RecadoItem[] = [...SEED_RECADOS];
+const memoryContatos: ContatoItem[] = [];
 let nextMemoryId = memoryRecados.length + 1;
+let nextContatoId = 1;
 
 // Rate limiting em memória por IP
 const lastRequestByIp = new Map<string, number>();
@@ -173,25 +184,148 @@ export async function createRecado(nome: string, texto: string): Promise<RecadoI
 
 export async function saveContato(nome: string, email: string, assunto: string, mensagem: string): Promise<void> {
   const pool = getPool();
-  if (!pool) return;
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS portfolio_contatos (
-        id SERIAL PRIMARY KEY,
-        nome VARCHAR(80) NOT NULL,
-        email VARCHAR(120) NOT NULL,
-        assunto VARCHAR(100) NOT NULL,
-        mensagem TEXT NOT NULL,
-        criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  if (pool) {
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS portfolio_contatos (
+          id SERIAL PRIMARY KEY,
+          nome VARCHAR(80) NOT NULL,
+          email VARCHAR(120) NOT NULL,
+          assunto VARCHAR(100) NOT NULL,
+          mensagem TEXT NOT NULL,
+          criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      await pool.query(
+        `INSERT INTO portfolio_contatos (nome, email, assunto, mensagem) VALUES ($1, $2, $3, $4)`,
+        [nome, email, assunto, mensagem]
       );
-    `);
-    await pool.query(
-      `INSERT INTO portfolio_contatos (nome, email, assunto, mensagem) VALUES ($1, $2, $3, $4)`,
-      [nome, email, assunto, mensagem]
-    );
-  } catch (err) {
-    console.error('Erro ao salvar contato no PostgreSQL:', err);
+      return;
+    } catch (err) {
+      console.error('Erro ao salvar contato no PostgreSQL:', err);
+    }
   }
+  memoryContatos.unshift({
+    id: nextContatoId++,
+    nome,
+    email,
+    assunto,
+    mensagem,
+    criado_em: new Date().toISOString(),
+  });
+}
+
+export async function listAllRecadosAdmin(): Promise<RecadoItem[]> {
+  const pool = getPool();
+  if (pool) {
+    try {
+      await ensureTable(pool);
+      const result = await pool.query<RecadoItem>(
+        `SELECT id, nome, texto, criado_em, COALESCE(resposta, '') AS resposta, visivel
+         FROM portfolio_recados
+         ORDER BY criado_em DESC
+         LIMIT 100`
+      );
+      return result.rows.map((row) => ({
+        ...row,
+        criado_em: new Date(row.criado_em).toISOString(),
+      }));
+    } catch (err) {
+      console.error('Erro ao listar recados admin no PostgreSQL:', err);
+    }
+  }
+  return [...memoryRecados].sort((a, b) => new Date(b.criado_em).getTime() - new Date(a.criado_em).getTime());
+}
+
+export async function updateRecadoAdmin(
+  id: number,
+  fields: { resposta?: string; visivel?: boolean }
+): Promise<RecadoItem | null> {
+  const pool = getPool();
+  if (pool) {
+    try {
+      await ensureTable(pool);
+      const result = await pool.query<RecadoItem>(
+        `UPDATE portfolio_recados
+         SET resposta = COALESCE($2, resposta),
+             visivel = COALESCE($3, visivel)
+         WHERE id = $1
+         RETURNING id, nome, texto, criado_em, COALESCE(resposta, '') AS resposta, visivel`,
+        [id, fields.resposta ?? null, typeof fields.visivel === 'boolean' ? fields.visivel : null]
+      );
+      if (result.rows[0]) {
+        return { ...result.rows[0], criado_em: new Date(result.rows[0].criado_em).toISOString() };
+      }
+      return null;
+    } catch (err) {
+      console.error('Erro ao atualizar recado admin no PostgreSQL:', err);
+    }
+  }
+  const target = memoryRecados.find((r) => r.id === id);
+  if (!target) return null;
+  if (fields.resposta !== undefined) target.resposta = fields.resposta;
+  if (typeof fields.visivel === 'boolean') target.visivel = fields.visivel;
+  return target;
+}
+
+export async function deleteRecadoAdmin(id: number): Promise<void> {
+  const pool = getPool();
+  if (pool) {
+    try {
+      await ensureTable(pool);
+      await pool.query(`DELETE FROM portfolio_recados WHERE id = $1`, [id]);
+      return;
+    } catch (err) {
+      console.error('Erro ao deletar recado admin no PostgreSQL:', err);
+    }
+  }
+  const idx = memoryRecados.findIndex((r) => r.id === id);
+  if (idx !== -1) memoryRecados.splice(idx, 1);
+}
+
+export async function listContatosAdmin(): Promise<ContatoItem[]> {
+  const pool = getPool();
+  if (pool) {
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS portfolio_contatos (
+          id SERIAL PRIMARY KEY,
+          nome VARCHAR(80) NOT NULL,
+          email VARCHAR(120) NOT NULL,
+          assunto VARCHAR(100) NOT NULL,
+          mensagem TEXT NOT NULL,
+          criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      const result = await pool.query<ContatoItem>(
+        `SELECT id, nome, email, assunto, mensagem, criado_em
+         FROM portfolio_contatos
+         ORDER BY criado_em DESC
+         LIMIT 100`
+      );
+      return result.rows.map((row) => ({
+        ...row,
+        criado_em: new Date(row.criado_em).toISOString(),
+      }));
+    } catch (err) {
+      console.error('Erro ao listar contatos admin no PostgreSQL:', err);
+    }
+  }
+  return [...memoryContatos];
+}
+
+export async function deleteContatoAdmin(id: number): Promise<void> {
+  const pool = getPool();
+  if (pool) {
+    try {
+      await pool.query(`DELETE FROM portfolio_contatos WHERE id = $1`, [id]);
+      return;
+    } catch (err) {
+      console.error('Erro ao deletar contato admin no PostgreSQL:', err);
+    }
+  }
+  const idx = memoryContatos.findIndex((c) => c.id === id);
+  if (idx !== -1) memoryContatos.splice(idx, 1);
 }
 
 export async function pingStorage(): Promise<'connected' | 'memory'> {
