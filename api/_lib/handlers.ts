@@ -1,0 +1,232 @@
+import {
+  checkRateLimit,
+  createRecado,
+  getStorageMode,
+  hasBlockedContent,
+  listRecados,
+  pingStorage,
+  sanitizeText,
+} from './store';
+
+export interface ApiResult {
+  status: number;
+  body: unknown;
+}
+
+export const OPENAPI_SPEC = {
+  openapi: '3.0.3',
+  info: {
+    title: 'Portfólio Higor do Amaral Fritz · Serverless API',
+    version: '2.0.0',
+    description:
+      'API REST serverless integrada ao portfólio (Vercel Functions + Vite), com suporte a Mural de Recados, Formulário de Contato e Health Check.',
+    contact: {
+      name: 'Higor do Amaral Fritz',
+      email: 'amarahigor@gmail.com',
+      url: 'https://github.com/HigorAmaral',
+    },
+  },
+  servers: [
+    {
+      url: '/',
+      description: 'Origem atual (Vercel Production / Vite Dev)',
+    },
+  ],
+  paths: {
+    '/api/healthz': {
+      get: {
+        summary: 'Health check da API e armazenamento',
+        responses: {
+          '200': {
+            description: 'Serviço operacional',
+          },
+        },
+      },
+    },
+    '/api/recados': {
+      get: {
+        summary: 'Lista os últimos 30 recados visíveis do mural',
+        responses: {
+          '200': {
+            description: 'Lista de recados em JSON',
+          },
+        },
+      },
+      post: {
+        summary: 'Publica um novo recado no mural',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['nome', 'texto'],
+                properties: {
+                  nome: { type: 'string', maxLength: 50 },
+                  texto: { type: 'string', maxLength: 280 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': { description: 'Recado criado' },
+          '400': { description: 'Erro de validação' },
+          '429': { description: 'Rate limit excedido' },
+        },
+      },
+    },
+    '/api/contato': {
+      post: {
+        summary: 'Envia uma mensagem de contato profissional',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['nome', 'email', 'mensagem'],
+                properties: {
+                  nome: { type: 'string', maxLength: 80 },
+                  email: { type: 'string', format: 'email' },
+                  assunto: { type: 'string', maxLength: 100 },
+                  mensagem: { type: 'string', maxLength: 1000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Mensagem recebida' },
+          '400': { description: 'Campos inválidos' },
+          '429': { description: 'Rate limit excedido' },
+        },
+      },
+    },
+    '/api/openapi': {
+      get: {
+        summary: 'Retorna a especificação OpenAPI 3.0 em JSON',
+        responses: {
+          '200': { description: 'Documento OpenAPI 3.0' },
+        },
+      },
+    },
+  },
+};
+
+export async function handleHealthz(): Promise<ApiResult> {
+  const started = performance.now();
+  const db = await pingStorage();
+  const responseTimeMs = Number((performance.now() - started).toFixed(2));
+
+  return {
+    status: 200,
+    body: {
+      status: 'healthy',
+      runtime: 'vercel-serverless',
+      storage: getStorageMode(),
+      database: db,
+      responseTimeMs,
+      timestamp: new Date().toISOString(),
+      version: '2.0.0',
+    },
+  };
+}
+
+export async function handleRecadosGet(): Promise<ApiResult> {
+  const itens = await listRecados();
+  return {
+    status: 200,
+    body: itens,
+  };
+}
+
+export async function handleRecadosPost(payload: Record<string, unknown>, ip: string): Promise<ApiResult> {
+  if (payload.site) {
+    return { status: 201, body: { ok: true } };
+  }
+
+  const nome = sanitizeText(payload.nome, 50) || 'Visitante';
+  const texto = sanitizeText(payload.texto, 280);
+
+  if (!texto || texto.length < 3) {
+    return { status: 400, body: { erro: 'Escreva um recado com pelo menos 3 caracteres.' } };
+  }
+
+  const blocked = hasBlockedContent(`${nome} ${texto}`);
+  if (blocked) {
+    return { status: 400, body: { erro: blocked } };
+  }
+
+  const rateError = checkRateLimit(ip, 'recados', 15_000, 10);
+  if (rateError) {
+    return { status: 429, body: { erro: rateError } };
+  }
+
+  const item = await createRecado(nome, texto);
+  return {
+    status: 201,
+    body: { ok: true, recado: item },
+  };
+}
+
+export async function handleContatoPost(payload: Record<string, unknown>, ip: string): Promise<ApiResult> {
+  if (payload.site) {
+    return { status: 200, body: { ok: true, message: 'Mensagem recebida com sucesso!' } };
+  }
+
+  const nome = sanitizeText(payload.nome, 80);
+  const email = sanitizeText(payload.email, 120);
+  const assunto = sanitizeText(payload.assunto, 100) || 'Contato via Portfólio';
+  const mensagem = sanitizeText(payload.mensagem, 1000);
+
+  if (!nome || nome.length < 2) {
+    return { status: 400, body: { erro: 'Informe seu nome completo.' } };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { status: 400, body: { erro: 'Informe um e-mail válido.' } };
+  }
+  if (!mensagem || mensagem.length < 10) {
+    return { status: 400, body: { erro: 'Escreva uma mensagem com pelo menos 10 caracteres.' } };
+  }
+
+  const rateError = checkRateLimit(ip, 'contato', 20_000, 6);
+  if (rateError) {
+    return { status: 429, body: { erro: rateError } };
+  }
+
+  const webhook = process.env.CONTACT_WEBHOOK_URL?.trim();
+  if (webhook) {
+    try {
+      await fetch(webhook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: `**Novo contato no Portfólio**\n**Nome:** ${nome}\n**E-mail:** ${email}\n**Assunto:** ${assunto}\n**Mensagem:**\n${mensagem}`,
+          nome,
+          email,
+          assunto,
+          mensagem,
+          timestamp: new Date().toISOString(),
+        }),
+      });
+    } catch (err) {
+      console.error('Falha ao enviar webhook de contato:', err);
+    }
+  }
+
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      message: `Obrigado, ${nome}! Sua mensagem foi recebida e responderei em breve.`,
+    },
+  };
+}
+
+export function handleOpenApi(): ApiResult {
+  return {
+    status: 200,
+    body: OPENAPI_SPEC,
+  };
+}
