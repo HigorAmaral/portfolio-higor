@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AmbientBackground } from './components/AmbientBackground';
@@ -123,6 +124,7 @@ function AppShell() {
       <Footer />
       <CaseStudyModal project={selectedProject} onClose={closeCaseStudy} onNotify={notify} />
       <Toast message={toast} />
+      <Analytics />
     </div>
   );
 }

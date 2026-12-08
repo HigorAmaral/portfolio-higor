@@ -6,6 +6,7 @@ import {
   listRecados,
   pingStorage,
   sanitizeText,
+  saveContato,
 } from './store.js';
 
 export interface ApiResult {
@@ -194,6 +195,8 @@ export async function handleContatoPost(payload: Record<string, unknown>, ip: st
   if (rateError) {
     return { status: 429, body: { erro: rateError } };
   }
+
+  await saveContato(nome, email, assunto, mensagem);
 
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const toEmail = process.env.CONTACT_TO_EMAIL?.trim() || 'amarahigor@gmail.com';

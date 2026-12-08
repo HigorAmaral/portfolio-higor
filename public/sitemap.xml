@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://portfolio-higor-livid.vercel.app/</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://portfolio-higor-livid.vercel.app/projetos</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://portfolio-higor-livid.vercel.app/sobre</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portfolio-higor-livid.vercel.app/trajetoria</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portfolio-higor-livid.vercel.app/recados</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://portfolio-higor-livid.vercel.app/contato</loc>
+    <priority>0.8</priority>
+  </url>
+</urlset>

@@ -171,6 +171,29 @@ export async function createRecado(nome: string, texto: string): Promise<RecadoI
   return novo;
 }
 
+export async function saveContato(nome: string, email: string, assunto: string, mensagem: string): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS portfolio_contatos (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(80) NOT NULL,
+        email VARCHAR(120) NOT NULL,
+        assunto VARCHAR(100) NOT NULL,
+        mensagem TEXT NOT NULL,
+        criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+    await pool.query(
+      `INSERT INTO portfolio_contatos (nome, email, assunto, mensagem) VALUES ($1, $2, $3, $4)`,
+      [nome, email, assunto, mensagem]
+    );
+  } catch (err) {
+    console.error('Erro ao salvar contato no PostgreSQL:', err);
+  }
+}
+
 export async function pingStorage(): Promise<'connected' | 'memory'> {
   const pool = getPool();
   if (!pool) return 'memory';
