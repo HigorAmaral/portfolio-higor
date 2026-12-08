@@ -1,6 +1,7 @@
 # Portfólio Pessoal & API Serverless — Higor do Amaral Fritz
 
-**Em produção na Vercel:** [portfolio-higor-livid.vercel.app](https://portfolio-higor-livid.vercel.app)
+**Em produção na Vercel:** [portfolio-higor-livid.vercel.app](https://portfolio-higor-livid.vercel.app/)  
+**Health Check:** [/api/healthz](https://portfolio-higor-livid.vercel.app/api/healthz) · **OpenAPI 3.0:** [/api/openapi](https://portfolio-higor-livid.vercel.app/api/openapi)
 
 Aplicação full-stack desenvolvida com **React 19 + Vite + TypeScript + Tailwind CSS v4 + Framer Motion** no front-end e **Vercel Serverless Functions (`api/`)** no back-end — tudo no mesmo repositório, **sem Next.js**, pronto para deploy em 1 clique na Vercel.
 
